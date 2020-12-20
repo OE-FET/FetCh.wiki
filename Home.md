@@ -14,6 +14,14 @@ Fetch is a piece of software written using the [JISA](https://github.com/OE-FET/
 <tr><td valign="top" width="300"><img src="https://i.imgur.com/3Cg4zDE.png" width="300"/></td><td valign="top"><h2>Results</h2>On the "Results" page, you can view all currently loaded results. These are either from measurements that have completed in your current session or can be loaded-in from files.</td></tr>
 </table>
 
+<table>
+<tr><td valign="top" width="300"><img src="https://i.imgur.com/rWKjaMm.png" width="300"/></td><td valign="top"><h2>Analysis</h2>On the "Analysis" page, FetCh will process the data loaded into the "Results" page and automatically determine how best to analyse it and display the end result in plots.</td></tr>
+</table>
+
+<table>
+<tr><td valign="top" width="300"><img src="https://i.imgur.com/gvSMpWE.png" width="300"/></td><td valign="top"><h2>Connections</h2>The "Connections" page is for setting-up connections to the instruments of your set-up.</td></tr>
+</table>
+
 
 ## Results
 
