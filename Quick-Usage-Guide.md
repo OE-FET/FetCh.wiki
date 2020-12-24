@@ -118,5 +118,8 @@ Let's say we want to sweep from -50uA to +50uA in 25 steps, waiting 500ms after 
 
 For our example, we want to perform a four-point probe conductivity measurement using the four-point measurement functionality of our connected SMU named "SMU 1". Our SMU also has multiple channels, and our set-up is connected such that "Channel 2" is the one being used. Therefore, we select "SMU 1" in the "Source-Drain Channel" panel then select "Channel 2" in the channel selection and then tick the "Four Point Probe" option like so:
 
-<p><img src="https://i.imgur.com/mkqq5OH.gif/></p>
+<p align="center"><img src="https://i.imgur.com/mkqq5OH.gif/></p>
 
+When you press "OK" the measurement will be added to the queue. You can edit any of the parameters after adding it to the queue by double-clicking on it in the queue which will re-open the configuration window. Repeat this process to add all the measurements you want to perform to the queue:
+
+<p align="center"><img src="https://i.imgur.com/2qNtio2.png"/></p>
