@@ -138,3 +138,7 @@ With all the measurements you want to run added to the queue, and all the device
 <p align="center"><img src="https://i.imgur.com/JiVvh3A.png"/></p>
 
 Measurements/actions that complete successfully will have a green tick next to them. Those that encounter an error will have a red exclamation mark next to them. The currently running measurement/action will have a yellow hourglass next to it. Any measurement yet to run will have three grey dots next to it.
+
+If the currently running action has data to show, it will be plotted live on the right-hand side. For example, during our conductivity measurement:
+
+<p align="center"><img src="https://i.imgur.com/OkHNE4c.gif"/></p>
