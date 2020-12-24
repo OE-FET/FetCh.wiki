@@ -120,6 +120,13 @@ For our example, we want to perform a four-point probe conductivity measurement 
 
 <p align="center"><img src="https://i.imgur.com/mkqq5OH.gif"/></p>
 
+
+FetCh will figure out how best to perform the measurement with the instruments you configure. So in our case, it will perform a four-point probe conductivity measurement using the four-point probe functionality of the SMU we've configured to be used as the Source-Drain channel. If we had, for instance, configured a separate SMU channel or other voltmeter to be one of the "Four-Point Probe" channels, then it would perform a four-point probe conductivity measurement using the current set by the Source-Drain SMU and the voltage measured by the Four-Point Probe SMU/Voltmeter.
+
+### Adding to Queue
+
+<p align="center"><img src="https://i.imgur.com/OGAb6is.gif"/></p>
+
 When you press "OK" the measurement will be added to the queue. You can edit any of the parameters after adding it to the queue by double-clicking on it in the queue which will re-open the configuration window. Repeat this process to add all the measurements you want to perform to the queue:
 
 <p align="center"><img src="https://i.imgur.com/2qNtio2.png"/></p>
