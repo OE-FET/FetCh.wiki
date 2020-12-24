@@ -56,8 +56,14 @@ In our example we have told FetCh:
 * Our device is 420um x 105um x 40nm in size with a four-point probe separation of 140um
 * The dielectric layer on our device is CYTOP and is 400nm thick
 
-<p align="center"><img src="https://i.imgur.com/VhjYiwh.png"/></p>
+<p align="center"><img src="https://i.imgur.com/Zc3DyyY.png"/></p>
 
-On the right is the Measurement Queue. This where you can queue-up measurements to run sequentially, allowing you to design your own measurement sequences.
+On the right is the Measurement Queue. This where you can queue-up measurements to run sequentially, allowing you to design your own measurement sequences. Currently, there are no measurements queued, hence the list is empty:
 
-<p align="center"><img src="https://i.imgur.com/ILFuUxt.png"/></p>
+<p align="center"><img src="https://i.imgur.com/vs6fOb8.png"/></p>
+
+By clicking the "Add" button, we will get a drop-down menu of possible measurements, actions and sweeps to add to the queue, like so:
+
+<p align="center"><img src="https://i.imgur.com/lVG8fuV.png"/></p>
+
+Options under "Measurements" are each a single measurement (i.e. an action that produces data), like Conductivity measurements, Output Curves etc. Those under "Actions" are are actions that produce no data, for instance changing temperature or waiting for a specified amount of time. The options under "Sweeps" are special kinds of loops that will repeat whichever measurements/actions you want for different values of something. For instance, "Temperature Sweep" will allow you to repeat a set of measurements/actions at multiple different temperatures.
