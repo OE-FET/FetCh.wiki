@@ -39,3 +39,25 @@ The most common reasons for connections failing are:
 
 ## Measurements
 
+After starting-up successfully, you will be presented with the "Measurement" page.
+
+<p align="center"><img src="https://i.imgur.com/hsQ5ShD.png"/></p>
+
+On the left you will see the "Measurement Parameters" panel. Here you can tell FetCh:
+
+* The name of your device/set of measurement
+* Where to output measurements result to
+* The dimensions and dielectric details of your device
+
+In our example we have told FetCh:
+
+* These measurements should be called "DeviceName"
+* These measurements should output to "/home/william/Desktop" (i.e. the Desktop folder)
+* Our device is 420um x 105um x 40nm in size with a four-point probe separation of 140um
+* The dielectric layer on our device is CYTOP and is 400nm thick
+
+<p align="center"><img src="https://i.imgur.com/VhjYiwh.png"/></p>
+
+On the right is the Measurement Queue. This where you can queue-up measurements to run sequentially, allowing you to design your own measurement sequences.
+
+<p align="center"><img src="https://i.imgur.com/ILFuUxt.png"/></p>
