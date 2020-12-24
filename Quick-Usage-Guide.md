@@ -35,7 +35,7 @@ If one or more connections fail, you will see an error message telling you so. Y
 
 In this case, our connection to a Stanford Research Systems SR830 lock-in amplifier failed because it was configured to connect to the wrong GPIB address.
 
-<p align="center"><img src="https://i.imgur.com/P8Rx7xS.png"/></p>
+<p align="center"><img src="https://i.imgur.com/UYgusLC.png"/></p>
 
 The most common reasons for connections failing are:
 
