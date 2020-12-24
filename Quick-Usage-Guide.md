@@ -141,4 +141,4 @@ Measurements/actions that complete successfully will have a green tick next to t
 
 If the currently running action has data to show, it will be plotted live on the right-hand side. For example, during our conductivity measurement:
 
-<p align="center"><img src="https://i.imgur.com/OkHNE4c.gif"/></p>
+<p align="center"><img src="https://i.imgur.com/g01N39t.gif"/></p>
