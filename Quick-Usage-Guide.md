@@ -2,6 +2,14 @@
 
 This guide is intended to be a brief set of instructions on how to use a copy of FetCh that has already been set-up.
 
+### Contents
+
+1. Start-Up
+2. Setting-Up a Measurement
+3. Running a Measurement
+4. Viewing Results
+5. Analysing Results
+
 ## Start-Up
 
 When you start-up FetCh, it will attempt to connect to all the instruments it is configured to use. If there are no instruments configured, you will see this warning:
@@ -67,3 +75,38 @@ By clicking the "Add" button, we will get a drop-down menu of possible measureme
 <p align="center"><img src="https://i.imgur.com/lVG8fuV.png"/></p>
 
 Options under "Measurements" are each a single measurement (i.e. an action that produces data), like Conductivity measurements, Output Curves etc. Those under "Actions" are are actions that produce no data, for instance changing temperature or waiting for a specified amount of time. The options under "Sweeps" are special kinds of loops that will repeat whichever measurements/actions you want for different values of something. For instance, "Temperature Sweep" will allow you to repeat a set of measurements/actions at multiple different temperatures.
+
+For our example, let's say we want to measure the conductivity of our device. To do this, we should add a "Conductivity" measurement to the queue:
+
+<p align="center"><img src="https://i.imgur.com/JGj7ObO.gif"/></p>
+
+Doing so will open a window that lets us configure the conductivity measurement. Notice that this window has two tabs: "Parameters" and "Instruments":
+
+<p align="center">
+<table>
+<tr><th>Parameters</th><th>Instruments</th></tr>
+<tr><td><img src="https://i.imgur.com/KRMMMkh.png"/></td><td><img src="https://i.imgur.com/K075Vsp.png"/></td></tr>
+<tr><td>
+<p>Here you set the measurement parameters. These normally consist of things like integration and delay times as well as current/voltage values to use in the measurement.</p>
+<p>For our example of Conductivity, these are:</p>
+<ul>
+<li>Integration time</li>
+<li>Delay time</li>
+<li>First value in current sweep</li>
+<li>Last value in current sweep</li>
+<li>Number of steps in current sweep</li>
+<li>Whether the sweep should go both ways</li>
+<li>Whether a gate voltage should be applied during the measurement</li>
+</ul>
+</td><td>
+<p>Here you choose which instruments and channels on those instruments to use for specific purposes in the measurement. For instance, you will often need to select which SMU channel to use as the Source-Drain channel or, if you're using an SPA, which channel is Ground/Source and which channel is Drain.</p>
+<p>In our example of conductivity, we can choose instruments to be:</p>
+<ul>
+<li>Ground (for SPAs, otherwise optional)</li>
+<li>Source-Drain Channel (required)</li>
+<li>Source-Gate Channel (only required if applying a gate voltage)</li>
+<li>Four-Point Probe Channel 1 (optional)</li>
+<li>Four-Point Probe Channel 2 (optional)</li>
+</ul>
+</table>
+</p>
