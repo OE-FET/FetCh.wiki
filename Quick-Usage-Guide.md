@@ -29,7 +29,7 @@ In this case, our connection to a Stanford Research Systems SR830 lock-in amplif
 
 <p align="center"><img src="https://i.imgur.com/P8Rx7xS.png"/></p>
 
-The most common reasons for connections failures are:
+The most common reasons for connections failing are:
 
 - Instrument in use - fixed by closing any other software that might be trying to use the instrument
 - Incorrect address - fixed by correcting the address
