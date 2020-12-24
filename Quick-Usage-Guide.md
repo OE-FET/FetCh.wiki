@@ -15,3 +15,27 @@ Normally, however, you will see a window like the following:
 <p align="center"><img src="https://i.imgur.com/ZsiScLM.png"/></p>
 
 This lists all the instruments that have been configured and will go through each of them one-by-one attempting to establish a connection to them. Upon a connection being successfully established, the icon next to the instrument will become a green tick/check-mark. Upon failure, it will become a red exclamation mark (!).
+
+If one or more connections fail, you will see an error message telling you so. You will then be taken to the "Connections" page where the error(s) can be seen.
+
+<p align="center">
+<table>
+<tr><th>All Connections Succeeded</th><th>One Connection Failed</th></tr>
+<tr><td><img src="https://i.imgur.com/Ua1aFxV.png"/></td><td><img src="https://i.imgur.com/v8fJu0B.png"/></td></tr>
+</table>
+</p>
+
+In this case, our connection to a Stanford Research Systems SR830 lock-in amplifier failed because it was configured to connect to the wrong GPIB address.
+
+<p align="center"><img src="https://i.imgur.com/P8Rx7xS.png"/></p>
+
+The most common reasons for connections failures are:
+
+- Instrument in use - fixed by closing any other software that might be trying to use the instrument
+- Incorrect address - fixed by correcting the address
+- Dangling connections - fixed by restarting the instrument
+- Loose connections - fixed by making sure any connecting wires are secured
+- Instrument off - fixed by turning the instrument on
+
+## Measurements
+
