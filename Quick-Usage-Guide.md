@@ -142,3 +142,13 @@ Measurements/actions that complete successfully will have a green tick next to t
 If the currently running action has data to show, it will be plotted live on the right-hand side. For example, during our conductivity measurement:
 
 <p align="center"><img src="https://i.imgur.com/g01N39t.gif"/></p>
+
+## Viewing Results
+
+The results of completed measurements are shown on the "Results" page. You can access this by selecting "Results" on the left-hand side-bar.
+
+<p align="center"><img src="https://i.imgur.com/3IomI1b.png"/></p>
+
+This will open the "Results" page where the results of all completed measurements can be found. Each loaded measurement result will be listed on the left-hand side. Clicking on one of these will cause the results to display on the right-hand side.
+
+<p align="center"><img src="https://i.imgur.com/orxx9Ab.png"/></p>
