@@ -1,3 +1,5 @@
+<p align="center"><img src="https://i.imgur.com/3yG9Lyt.png"/></p>
+
 # Quick Usage Guide
 
 This guide is intended to be a brief set of instructions on how to use a copy of FetCh that has already been set-up.
@@ -152,3 +154,7 @@ The results of completed measurements are shown on the "Results" page. You can a
 This will open the "Results" page where the results of all completed measurements can be found. Each loaded measurement result will be listed on the left-hand side. Clicking on one of these will cause the results to display on the right-hand side.
 
 <p align="center"><img src="https://i.imgur.com/orxx9Ab.png"/></p>
+
+You can load in results from previously run measurements, either file-by-file or by entire directories at a time by using the "Add..." menu button:
+
+<p align="center"><img src="https://i.imgur.com/4UAwosm.gif"/></p>
