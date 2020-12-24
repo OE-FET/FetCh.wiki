@@ -82,11 +82,10 @@ For our example, let's say we want to measure the conductivity of our device. To
 
 Doing so will open a window that lets us configure the conductivity measurement. Notice that this window has two tabs: "Parameters" and "Instruments":
 
-<p align="center">
-<table>
-<tr><th>Parameters</th><th>Instruments</th></tr>
-<tr><td><img src="https://i.imgur.com/KRMMMkh.png"/></td><td><img src="https://i.imgur.com/K075Vsp.png"/></td></tr>
-<tr><td>
+### Parameters
+
+<p align="center"><img src="https://i.imgur.com/KRMMMkh.png"/></p>
+
 <p>Here you set the measurement parameters. These normally consist of things like integration and delay times as well as current/voltage values to use in the measurement.</p>
 <p>For our example of Conductivity, these are:</p>
 <ul>
@@ -98,7 +97,15 @@ Doing so will open a window that lets us configure the conductivity measurement.
 <li>Whether the sweep should go both ways</li>
 <li>Whether a gate voltage should be applied during the measurement</li>
 </ul>
-</td><td>
+
+Let's say we want to sweep from -50uA to +50uA in 25 steps, waiting 500ms after setting each current value before measuring (ie a 500ms delay time). Therefore, we enter `-50x10^-6` and `+50x10-6` in the "Start [A]" and "Stop [A]" fields respectively, `25` in the "No. Steps" field and `500x10^-3` into the "Delay Time [s]" field like so:
+
+<p align="center"><img src="https://i.imgur.com/IzXxxPJ.gif"/></p>
+
+### Instruments
+
+<p align="center"><img src="https://i.imgur.com/K075Vsp.png"/></p>
+
 <p>Here you choose which instruments and channels on those instruments to use for specific purposes in the measurement. For instance, you will often need to select which SMU channel to use as the Source-Drain channel or, if you're using an SPA, which channel is Ground/Source and which channel is Drain.</p>
 <p>In our example of conductivity, we can choose instruments to be:</p>
 <ul>
@@ -108,5 +115,8 @@ Doing so will open a window that lets us configure the conductivity measurement.
 <li>Four-Point Probe Channel 1 (optional)</li>
 <li>Four-Point Probe Channel 2 (optional)</li>
 </ul>
-</table>
-</p>
+
+For our example, we want to perform a four-point probe conductivity measurement using the four-point measurement functionality of our connected SMU named "SMU 1". Our SMU also has multiple channels, and our set-up is connected such that "Channel 2" is the one being used. Therefore, we select "SMU 1" in the "Source-Drain Channel" panel then select "Channel 2" in the channel selection and then tick the "Four Point Probe" option like so:
+
+<p><img src="https://i.imgur.com/mkqq5OH.gif/></p>
+
