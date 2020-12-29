@@ -22,7 +22,7 @@ If you see this, then it means FetCh has not yet been set-up on your system, and
 
 Normally, however, you will see a window like the following:
 
-<p align="center"><img src="https://i.imgur.com/ZsiScLM.png"/></p>
+<p align="center"><img src="https://i.imgur.com/fZRiUCj.gif"/></p>
 
 This lists all the instruments that have been configured and will go through each of them one-by-one attempting to establish a connection to them. Upon a connection being successfully established, the icon next to the instrument will become a green tick/check-mark. Upon failure, it will become a red exclamation mark (!).
 
