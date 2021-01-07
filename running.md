@@ -30,6 +30,14 @@ Overall the Measurement page will look like this while measuring:
 
 <p align="center"><img src="https://i.imgur.com/1FWoffy.png"/></p>
 
+You can stop a measurement at any time by pressing "Stop" like so:
+
+<p align="center"><img src="https://i.imgur.com/Ngbe62U.png"/></p>
+
+This will cause whichever measurement is currently running to stop at the next available break-point and return all instruments to a safe state. After that has happened, you will see the following message:
+
+<p align="center"><img src="https://i.imgur.com/e6zGyY4.png"/></p>
+
 <hr/>
 <table align="center">
 <tr>
