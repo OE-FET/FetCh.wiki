@@ -26,6 +26,10 @@ If the currently running action has data to show, it will be plotted live on the
 
 <p align="center"><img src="https://i.imgur.com/g01N39t.gif"/></p>
 
+Overall the Measurement page will look like this while measuring:
+
+<p align="center"><img src="https://i.imgur.com/nwK6D1X.png"/></p>
+
 <hr/>
 <table align="center">
 <tr>
