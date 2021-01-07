@@ -1,51 +1,14 @@
-<p align="center"><img src="https://i.imgur.com/3yG9Lyt.png"/></p>
-
 # Quick Usage Guide
-
-This guide is intended to be a brief set of instructions on how to use a copy of FetCh that has already been set-up.
 
 ### Contents
 
-1. Start-Up
-2. Setting-Up Measurements
-3. Running Measurements
-4. Viewing Results
-5. Analysing Results
-
-## Start-Up
-
-When you start-up FetCh, it will attempt to connect to all the instruments it is configured to use. If there are no instruments configured, you will see this warning:
-
-<p align="center"><img src="https://i.imgur.com/K2m9d4P.png"/></p>
-
-If you see this, then it means FetCh has not yet been set-up on your system, and you should probably go and follow the "Quick Set-Up Guide" before attempting this one.
-
-Normally, however, you will see a window like the following:
-
-<p align="center"><img src="https://i.imgur.com/T0kVcl8.gif"/></p>
-
-This lists all the instruments that have been configured and will go through each of them one-by-one attempting to establish a connection to them. Upon a connection being successfully established, the icon next to the instrument will become a green tick/check-mark. Upon failure, it will become a red exclamation mark (!).
-
-If one or more connections fail, you will see an error message telling you so. You will then be taken to the "Connections" page where the error(s) can be seen.
-
-<p align="center">
-<table>
-<tr><th>All Connections Succeeded</th><th>One Connection Failed</th></tr>
-<tr><td><img src="https://i.imgur.com/Ua1aFxV.png"/></td><td><img src="https://i.imgur.com/v8fJu0B.png"/></td></tr>
-</table>
-</p>
-
-In this case, our connection to a Stanford Research Systems SR830 lock-in amplifier failed because it was configured to connect to the wrong GPIB address.
-
-<p align="center"><img src="https://i.imgur.com/UYgusLC.png"/></p>
-
-The most common reasons for connections failing are:
-
-- Instrument in use - fixed by closing any other software that might be trying to use the instrument
-- Incorrect address - fixed by correcting the address
-- Dangling connections - fixed by restarting the instrument
-- Loose connections - fixed by making sure any connecting wires are secured
-- Instrument off - fixed by turning the instrument on
+1. [Introduction](./introduction)
+2. [Start-Up](./startup)
+3. **Setting-Up Measurements**
+4. [Measurement Sweeps](./sweeps)
+5. [Running Measurements](./running)
+6. [Viewing Results](./results)
+7. [Analysing Results](./analysis)
 
 ## Setting-Up Measurements
 
@@ -133,48 +96,6 @@ When you press "OK" the measurement will be added to the queue. You can edit any
 
 <p align="center"><img src="https://i.imgur.com/2qNtio2.png"/></p>
 
-## Measurement Sweeps
-
-You can run measurements over a sweep of values by using one of the "Sweep" options in the "Add..." menu. For instance, if you want to run a set of measurements over a sweep of temperature, you can add a "Temperature Sweep" item. Doing so will present you with a window like so:
-
-<p align="center"><img src="https://i.imgur.com/Nqjm8Pz.png"/></p>
-
-The left-hand-side panel is where you can configure the sweep values and the right-hand-side panel is where you can add the measurements/actions to be run at each value of temperature. In this case (i.e. a temperature sweep), we can set where the sweep should begin, where it should end, how many temperature set-points there should be and the criteria FetCh should use to determine when the temperature reported by the temperature controller is stable. In the case of the screenshot above, it will:
-
-- Start at 300 K and go down to 100 K in a total of 3 steps (i.e. 300 K, 200 K and 100 K)
-- Wait until the temperature remains within 1% of the set-point before considering it "stable" and starting measurements
-- At each temperature value, after stabilising, run a transfer measurement followed by an output measurement
-
-As with individual measurements, there is an "Instruments" tab where you can configure which temperature controller, PID Loop, sensor and PID values to use:
-
-<p align="center"><img src="https://i.imgur.com/VbLi2z1.png"/></p>
-
-When pressing "OK", the sweep will be automatically generated and added to the measurement queue like so:
-
-<p align="center"><img src="https://i.imgur.com/Eagrp2f.png"/></p>
-
-## Running Measurements
-
-With all the measurements you want to run added to the queue, and all the device parameters correctly entered in the panel on the left, simply press "Start" to cause FetCh to run through each measurement in the queue sequentially.
-
-<p align="center"><img src="https://i.imgur.com/JiVvh3A.png"/></p>
-
-Measurements/actions that complete successfully will have a green tick next to them. Those that encounter an error will have a red exclamation mark next to them. The currently running measurement/action will have a yellow hourglass next to it. Any measurement yet to run will have three grey dots next to it.
-
-If the currently running action has data to show, it will be plotted live on the right-hand side. For example, during our conductivity measurement:
-
-<p align="center"><img src="https://i.imgur.com/g01N39t.gif"/></p>
-
-## Viewing Results
-
-The results of completed measurements are shown on the "Results" page. You can access this by selecting "Results" on the left-hand side-bar.
-
-<p align="center"><img src="https://i.imgur.com/fEmmFQt.png"/></p>
-
-This will open the "Results" page where the results of all completed measurements can be found. Each loaded measurement result will be listed on the left-hand side. Clicking on one of these will cause the results to display on the right-hand side.
-
-<p align="center"><img src="https://i.imgur.com/orxx9Ab.png"/></p>
-
-You can load in results from previously run measurements, either file-by-file or by entire directories at a time by using the "Add..." menu button:
-
-<p align="center"><img src="https://i.imgur.com/4UAwosm.gif"/></p>
+<hr/>
+<div style="float: left;"><a href="./startup">&lt; Previous Page: Start-Up</a></div>
+<div style="float: right;"><a href="./sweeps">Next Page: Measurement Sweeps &gt;</a></div>
