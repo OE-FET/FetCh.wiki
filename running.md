@@ -28,7 +28,7 @@ If the currently running action has data to show, it will be plotted live on the
 
 Overall the Measurement page will look like this while measuring:
 
-<p align="center"><img src="https://i.imgur.com/f1dQF83.png"/></p>
+<p align="center"><img src="https://i.imgur.com/1FWoffy.png"/></p>
 
 <hr/>
 <table align="center">
