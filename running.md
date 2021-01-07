@@ -38,6 +38,10 @@ This will cause whichever measurement is currently running to stop at the next a
 
 <p align="center"><img src="https://i.imgur.com/e6zGyY4.png"/></p>
 
+The measurement that was running when the stop button was pressed will now display with a purple cross next to it and say that it was "interrupted" like so:
+
+<p align="center"><img src="https://i.imgur.com/ZqaejP7.png"/></p>
+
 <hr/>
 <table align="center">
 <tr>
