@@ -133,6 +133,26 @@ When you press "OK" the measurement will be added to the queue. You can edit any
 
 <p align="center"><img src="https://i.imgur.com/2qNtio2.png"/></p>
 
+## Measurement Sweeps
+
+You can run measurements over a sweep of values by using one of the "Sweep" options in the "Add..." menu. For instance, if you want to run a set of measurements over a sweep of temperature, you can add a "Temperature Sweep" item. Doing so will present you with a window like so:
+
+<p align="center"><img src="https://i.imgur.com/Nqjm8Pz.png"/></p>
+
+The left-hand-side panel is where you can configure the sweep values and the right-hand-side panel is where you can add the measurements/actions to be run at each value of temperature. In this case (i.e. a temperature sweep), we can set where the sweep should begin, where it should end, how many temperature set-points there should be and the criteria FetCh should use to determine when the temperature reported by the temperature controller is stable. In the case of the screenshot above, it will:
+
+- Start at 300 K and go down to 100 K in a total of 3 steps (i.e. 300 K, 200 K and 100 K)
+- Wait until the temperature remains within 1% of the set-point before considering it "stable" and starting measurements
+- At each temperature value, after stabilising, run a transfer measurement followed by an output measurement
+
+As with individual measurements, there is an "Instruments" tab where you can configure which temperature controller, PID Loop, sensor and PID values to use:
+
+<p align="center"><img src="https://i.imgur.com/VbLi2z1.png"/></p>
+
+When pressing "OK", the sweep will be automatically generated and added to the measurement queue like so:
+
+<p align="center"><img src="https://i.imgur.com/Eagrp2f.png"/></p>
+
 ## Running Measurements
 
 With all the measurements you want to run added to the queue, and all the device parameters correctly entered in the panel on the left, simply press "Start" to cause FetCh to run through each measurement in the queue sequentially.
