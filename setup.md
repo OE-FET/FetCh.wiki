@@ -97,5 +97,10 @@ When you press "OK" the measurement will be added to the queue. You can edit any
 <p align="center"><img src="https://i.imgur.com/2qNtio2.png"/></p>
 
 <hr/>
-<div style="float: left;"><a href="./startup">&lt; Previous Page: Start-Up</a></div>
-<div style="float: right;"><a href="./sweeps">Next Page: Measurement Sweeps &gt;</a></div>
+<table align="center">
+<tr>
+<td align="left"><a href="./startup">&lt; Previous Page: Start-Up</a></td>
+<td width="500"></td>
+<td align="right"><a href="./sweeps">Next Page: Measurement Sweeps &gt;</a></td>
+</tr>
+</table>

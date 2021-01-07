@@ -27,5 +27,10 @@ You can load in results from previously run measurements, either file-by-file or
 If you wish to save the plot of a result (as you can with any plot in FetCh), then just click the "Save" button on the plot's toolbar. You can also press the `⛶` button to view the plot in a larger, stand-alone window. The "Scaling" button lets you select whether the y-axis should be linear or logarithmic and the "Display" button lets you choose whether the plot should display lines, markers or both.
 
 <hr/>
-<div style="float: left;"><a href="./running">&lt; Previous Page: Running Measurements</a></div>
-<div style="float: right;"><a href="./analysis">Next Page: Analysing Results &gt;</a></div>
+<table align="center">
+<tr>
+<td align="left"><a href="./running">&lt; Previous Page: Running Measurements</a></td>
+<td width="500"></td>
+<td align="right"><a href="./analysis">Next Page: Analysing Results &gt;</a></td>
+</tr>
+</table>

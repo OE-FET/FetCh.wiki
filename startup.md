@@ -46,5 +46,10 @@ The most common reasons for connections failing are:
 - Instrument off - fixed by turning the instrument on
 
 <hr/>
-<div style="float: left;"><a href="./introduction">&lt; Previous Page: Introduction</a></div>
-<div style="float: right;"><a href="./setup">Next Page: Setting-Up Measurements &gt;</a></div>
+<table align="center">
+<tr>
+<td align="left"><a href="./introduction">&lt; Previous Page: Introduction</a></td>
+<td width="500"></td>
+<td align="right"><a href="./setup">Next Page: Setting-Up Measurements &gt;</a></td>
+</tr>
+</table>

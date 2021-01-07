@@ -35,5 +35,10 @@ As a somewhat different example, let's say we now have a single Output Curve mea
 If you want to save all plots, all table or both you can do so by pressing the "Save..." button above the list of analysis types.
 
 <hr/>
-<div style="float: left;"><a href="./results">&lt; Previous Page: Viewing Results</a></div>
-<div style="float: right;"></div>
+<table align="center">
+<tr>
+<td align="left"><a href="./results">&lt; Previous Page: Viewing Results</a></td>
+<td width="500"></td>
+<td align="right"></td>
+</tr>
+</table>

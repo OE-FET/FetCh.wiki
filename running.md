@@ -27,5 +27,10 @@ If the currently running action has data to show, it will be plotted live on the
 <p align="center"><img src="https://i.imgur.com/g01N39t.gif"/></p>
 
 <hr/>
-<div style="float: left;"><a href="./sweeps">&lt; Previous Page: Measurement Sweeps</a></div>
-<div style="float: right;"><a href="./results">Next Page: Viewing Results &gt;</a></div>
+<table align="center">
+<tr>
+<td align="left"><a href="./sweeps">&lt; Previous Page: Measurement Sweeps</a></td>
+<td width="500"></td>
+<td align="right"><a href="./results">Next Page: Viewing Results &gt;</a></td>
+</tr>
+</table>
