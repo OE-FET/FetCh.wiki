@@ -43,7 +43,7 @@ This lets you build-up measurements queues quite easily for sweeps over various 
 <hr/>
 <table align="center">
 <tr>
-<td align="left"><a href="./ssetup">&lt; Previous Page: Setting-Up Measurements</a></td>
+<td align="left"><a href="./setup">&lt; Previous Page: Setting-Up Measurements</a></td>
 <td width="500"></td>
 <td align="right"><a href="./running">Next Page: Running Measurements &gt;</a></td>
 </tr>
