@@ -23,7 +23,7 @@ Doing so will present you with a window like so:
 The left-hand-side panel is where you can configure the sweep values and the right-hand-side panel is where you can add the measurements/actions to be run at each value of temperature. In this case (i.e. a temperature sweep), we can set where the sweep should begin, where it should end, how many temperature set-points there should be and the criteria FetCh should use to determine when the temperature reported by the temperature controller is stable. In the case of the screenshot above, it will:
 
 - Start at 300 K and go down to 100 K in a total of 3 steps (i.e. 300 K, 200 K and 100 K)
-- Wait until the temperature remains within 1% of the set-point before considering it "stable" and starting measurements
+- Wait until the temperature remains within 1% of the set-point for 600 contiguous seconds before considering it "stable" and starting measurements
 - At each temperature value, after stabilising, run a transfer measurement followed by an output measurement
 
 As with individual measurements, there is an "Instruments" tab where you can configure which temperature controller, PID Loop, sensor and PID values to use:
