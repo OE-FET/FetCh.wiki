@@ -10,7 +10,7 @@ The Conductivity measurement type allows you the perform (four-wire) conductivit
 |**Source-Drain**|**Always required**|**SMU channel to use for sourcing source-drain current and measuring source-drain voltage**|
 |Source-Gate|Only if gate voltage set|SMU channel to use for sourcing source-gate voltage and measuring source-gate/leakage current|
 |Four-Point Probe 1|Optional|Voltmeter channel to use for measuring a four-point probe voltage|
-|Four-Point Probe 2|Optional|Voltmeter channel to use for measurement a second four-point probe voltage|
+|Four-Point Probe 2|Optional|Voltmeter channel to use for measuring a second four-point probe voltage|
 |Thermometer|Optional|Thermometer channel to use for measuring temperature during the measurement|
 
 ## Measurement Logic
