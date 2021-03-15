@@ -410,3 +410,27 @@ class TWConductivity : FMeasurement("Two Wire Conductivity", "TWCond", "TWC") {
 
 }
 ```
+
+## Registering Measurement Class with FetCh
+
+To tell FetCh about your measurement class, so that it gets added to the relevant menus etc, you will need to edit the `Measurements` class. Specifically, you will need to add an entry to `types` list:
+
+```kotlin
+    val types = listOf(
+        Config(::Output,        ::OutputResult,   ::OutputPlot),
+        Config(::Transfer,      ::TransferResult, ::TransferPlot),
+        Config(::VSync,         ::TransferResult, ::SyncPlot),
+        Config(::Conductivity,  ::CondResult,     ::FPPPlot),
+        Config(::ACHall,        ::ACHallResult,   ::ACHallPlot),
+        Config(::DCHall,        ::DCHallResult,   ::DCHallPlot),
+        Config(::TVMeasurement, ::TVResult,       ::TVPlot),
+        Config(::TVCalibration, ::TVCResult,      ::TVCPlot)
+    )
+```
+You will need to add it in this format:
+
+```kotlin
+Config(::MyMeasurement, ::MyResult, ::MyPlot)
+```
+
+where `MyMeasurement` is the name of your new measurement class, `MyResult` is the name of the class that will deal with and process the raw data from measurements of this type and `MyPlot` is the `Plot` class that should be used to graphically display measurements of this type.
