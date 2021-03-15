@@ -152,7 +152,7 @@ RangeParameter("Section", "Name", "Unit", defaultMin, defaultMax, defaultStepCou
 StringParameter("Section", "Name", "Unit", "Default Value")
 ```
 
-The first argument `"Section"` defines which section of the configuration window this parameter will be shown in when presented to the user which `"Name"` defines the text that will display next to the input field. The `defaultValue` is whatever the default value of the field should be. If the field doesn't have any units then just supply it will `null` for the unit argument.
+The first argument, `"Section"`, defines which section of the configuration window this parameter will be shown in when presented to the user. The second argument, `"Name"`, defines the text that will display next to the input field. The `defaultValue` argument is whatever the default value of the field should be if there's no previous value to load-up. If the field doesn't have any units then just supply it with `null` for the unit argument.
 
 For instance, if we wanted the user to specify a range of voltages to sweep over, and how many times they wanted to perform this sweep we could write:
 
