@@ -39,9 +39,12 @@ class MyMeasurement : FMeasurement("Measurement Name", "FileName", "Tag") {
 
 
     /**
-     * This method is called before the measurement is run to check that everything's in order. It should make sure that
-     * every instrument/channel that is needed to run the measurement is present. Any errors should be returned as a
-     * list of strings. The measurement will only proceed if this method returns an empty list.
+     * This method is called before the measurement is run 
+     * to check that everything's in order. It should make 
+     * sure that every instrument/channel that is needed to 
+     * run the measurement is present. Any errors should be 
+     * returned as a list of strings. The measurement will
+     * only proceed if this method returns an empty list.
      */
     override fun checkForErrors(): List<String> {
 
