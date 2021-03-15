@@ -109,7 +109,7 @@ class MyMeasurement : FMeasurement("Measurement Name", "FileName", "Tag") {
      * This method is always called after run() finishes - regardless
      * of whether it finished successfully, in error or was interrupted.
      * In the case of it being interrupted, it's called immediately
-     * after onInterrupt(). his is normally where you'd put code to
+     * after onInterrupt(). This is normally where you'd put code to
      * turn off all instruments/channels and just generally make sure
      * everything is returned to a safe state after a measurement.
      */
