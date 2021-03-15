@@ -1,0 +1,202 @@
+# Measurement Classes
+
+To define measurement routines, FetCh makes use of the `Measurement` class in jisa. However, since all measurements need to have some common functionality in FetCh, we actually use an extension of the `Measurement` class called `FMeasurement` (the "F" stands for FetCh).
+
+Here we shall describe how such classes are defined.
+
+## Defining an FMeasurement
+
+The first thing to do is to define your class. Create a new Kotlin class and make it extends `FMeasurement` like so:
+
+```kotlin
+class MyMeasurement : FMeasurement(name, fileName, tag) {
+
+}
+```
+
+The three argument you need to give to the `FMeasurement` constructor are:
+
+- `name ------` This is the human-readable name of the measurement
+- `fileName --` This is what you want the default file-name for measurements of this type to be
+- `tag -------` This is the tag - unique to this type of measurement - you want to be written in the result files it generates to identify it as being of this measurement type
+
+For instance, if we wanted to write a two-wire conductivity measurement:
+
+```kotlin
+class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+
+}
+```
+
+Therefore, when a measurement of this type is run, it will show-up in any graphic user interface elements as a "Two-Wire Conductivity Measurement", will create files called "TWConductivity" (unless the user overrides that) and each of those files will have a "type" attribute embedded in them with value "TWC" to indentify them as two-wire conductivity measurements to FetCh.
+
+## FMeasurement Structure
+
+When you have defined your class, you will likely see errors telling you to implement missing methods. This is because all `FMeasurement` classes need to implement specific methods. These are shown below along with a brief description of what they should do:
+
+```kotlin
+class MyMeasurement : FMeasurement("Measurement Name", "FileName", "Tag") {
+
+
+    /**
+     * This method is called before the measurement is run to check that everything's in order. It should make sure that
+     * every instrument/channel that is needed to run the measurement is present. Any errors should be returned as a
+     * list of strings. The measurement will only proceed if this method returns an empty list.
+     */
+    override fun checkForErrors(): List<String> {
+
+    }
+
+    /**
+     * This method should return an array of Col objects,
+     * defining the structure of the ResultTable this
+     * measurement should produce.
+     */
+    override fun getColumns(): Array<Col> {
+
+    }
+
+    /**
+     * This is where the main bulk of the measurement resides.
+     * This method should perform the actual measurement this
+     * class is supposed to represent. The ResultTable object
+     * for results of the measurement is passed as the "results"
+     * argument.
+     *
+     * This method can end in one of three ways:
+     *
+     * 1. Success   - the code runs until the end of the method and
+     *                returns successfully. onFinish() is then called
+     *                immediately after
+     *
+     * 2. Interrupt - the code was interrupted by the user pressing
+     *                "stop" and ends by throwing an interrupt exception.
+     *                onInterrupt() is then called immediately after
+     *                followed by onFinish()
+     *
+     * 3. Error     - the measurement encounters an error and ends by
+     *                throwing a general exception. onError() is then
+     *                called immediately after followed by onFinish()
+     */
+    override fun run(results: ResultTable) {
+
+    }
+
+    /**
+     * If the run() method is interrupted by the user pressing
+     * the "stop" button, this method gets called immediately
+     * after the interrupt. This is often just left blank, but
+     * can be handy if you want to log somewhere that your
+     * measurement was interrupted.
+     */
+    override fun onInterrupt() {
+
+    }
+
+    /**
+     * If the run() method throws a general exception then this
+     * method is called immediately afterwards. This is also often
+     * left blank since FetCh performs its own error handling
+     */
+    override fun onError() {
+
+    }
+
+    /**
+     * This method is always called after run() finishes - regardless
+     * of whether it finished successfully, in error or was interrupted.
+     * In the case of it being interrupted, it's called immediately
+     * after onInterrupt(). his is normally where you'd put code to
+     * turn off all instruments/channels and just generally make sure
+     * everything is returned to a safe state after a measurement.
+     */
+    override fun onFinish() {
+
+    }
+
+}
+```
+
+When a measurement is run the following will happen:
+
+1. `checkForErrors()` is called - if it returns anything other than an empty list the measurement will end now in error with the error strings in the returned list displayed to the user.
+2. A new `ResultTable` will be generated by using the columns returned by `getColumns()`.
+3. `run()` is called, with the new `ResultTable` object passed to it as the `results` argument.
+4. If `run()` was interrupted `onInterrupt()` is called.
+5. If `run()` throws an Exception `onError()` is called.
+6. `onFinish()` is then always called regardless of what happened in steps 4 and 5.
+
+## User-Configurable Parameters
+
+If you want your measurement to have parameters that the user can define themselves when adding an instance of your measurement to the measurement queue, you can do so by creating `Parameter` objects. Quite simply, you just need to define them in your measurement class and assign them to a class variable.
+
+There are different types of `Parameter` object depending on what data-type the user is required to input. For instance, you may want a number or you may want a checkbox. The different types are listed below:
+
+```kotlin
+// For general numbers
+DoubleParameter("Section", "Name", "Unit", defaultValue)
+
+// For integer numbers
+IntegerParameter("Section", "Name", "Unit", defaultValue)
+
+// For check-boxes
+BooleanParameter("Section", "Name", "Unit", defaultValue)
+
+// For numerical ranges (useful for sweeps)
+RangeParameter("Section", "Name", "Unit", defaultMin, defaultMax, defaultStepCount)
+
+// For text
+StringParameter("Section", "Name", "Unit", "Default Value")
+```
+
+The first argument `"Section"` defines which section of the configuration window this parameter will be shown in when presented to the user which `"Name"` defines the text that will display next to the input field. The `defaultValue` is whatever the default value of the field should be. If the field doesn't have any units then just supply it will `null` for the unit argument.
+
+For instance, if we wanted the user to specify a range of voltages to sweep over, and how many times they wanted to perform this sweep we could write:
+
+```kotlin
+class MyMeasurement : FMeasurement("Measurement Name", "File", "Tag") {
+
+    val voltageRangeParam = RangeParameter("Sweep", "Voltage", "V", 0.0, 60.0, 61)
+    val sweepCountParam   = IntegerParameter("Sweep", "No. Sweeps", null, 5)
+
+    ...
+
+}
+```
+
+The result is that now when the user adds the measurement FetCh will automatically generate the following graphical interface for the user to specify what they want for these parameters like so:
+
+<p align="center"><img src="https://i.imgur.com/vjtPHlh.png"/></p>
+
+You can access the values that the user has input by calling `.value` on the object in the `run()` method.
+```kotlin
+class MyMeasurement : FMeasurement("Measurement Name", "File", "Tag") {
+
+    val voltageRangeParam = RangeParameter("Sweep", "Voltage", "V", 0.0, 60.0, 61)
+    val sweepCountParam   = IntegerParameter("Sweep", "No. Sweeps", null, 5)
+
+    ...
+
+    override fun run(results: ResultTable) {
+
+        val voltages = voltageRangeParam.value
+        val count    = sweepCountParam.value
+
+        for (i in 0 until count) {
+
+            for (voltage in voltages) {
+
+                // Measurement code here
+
+            }
+
+        }
+
+    }
+
+}
+```
+
+## Example: Two Wire Conductivity
+
+Let's return to our example of `TWConductivity`.
