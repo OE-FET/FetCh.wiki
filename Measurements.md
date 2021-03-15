@@ -171,6 +171,8 @@ The result is that now when the user adds the measurement FetCh will automatical
 
 <p align="center"><img src="https://i.imgur.com/vjtPHlh.png"/></p>
 
+> Note that the Name field is automatically supplied by FetCh with the default value being the file name defined when defining the `FMeasurement` class. This is used to determine the file name to use for outputting the results of the measurement.
+
 You can access the values that the user has input by calling `.value` on the object in the `run()` method.
 ```kotlin
 class MyMeasurement : FMeasurement("Measurement Name", "File", "Tag") {
@@ -200,6 +202,211 @@ class MyMeasurement : FMeasurement("Measurement Name", "File", "Tag") {
 }
 ```
 
+## User-Configurable Instruments
+
+If you want the user to be able to specify which instruments to use for what purposes as well as set their parameters with instrument configuration panels, then you can do that too. To do this, you need to do two things: you need to add the instrument configuration to the measurement and you need to create a variable that FetCh can then assign the configured instrument to when the measurement runs.
+
+For instance, let's say we wanted our measurement to require two SMU channels: one for the source-drain channel but also one to measure a four-point-probe voltage:
+
+```kotlin
+class MyMeasurement : FMeasurement("Measurement Name", "File", "Tag") {
+
+    // First we define variables that will hold the instruments when run
+    var sourceDrain: SMU? = null
+    var fourProbe:   SMU? = null
+
+    // Now we define the configurations. The bit in the {...} tells it where to assign
+    // the configured instrument object once its configured and ready for use. For instance
+    // { sourceDrain = it } should read as: "assign it to sourceDrain".
+    val sdConfig = addInstrument("Source-Drain Channel", SMU::class) { sourceDrain = it }
+    val fpConfig = addInstrument("Four-Point Probe Channel", SMU::class) { fourProbe = it }
+
+}
+```
+
+The reason why the variables are defined as being type `SMU?` instead of just `SMU` is that the configuration panels could return `null` if the user chooses not to configure the instrument/channel. In some cases this may be desired - where certain channels are optional for instance. The `?` indicates that the variable can either hold an `SMU` object or `null` (i.e. it is "nullable").
+
+Now, when configuring the measurement the user will see the following on the "Instruments" tab of the configuration window:
+
+<p align="center"><img src="https://i.imgur.com/OxuhEpQ.png"/></p>
+
+By the time `checkForErrors()` and `run()` are called, the objects representing the configured instruments/channels from these panels will have been assigned to the `sourceDrain` and `fourProbe` variables respectively, thus allowing easy access.
+
+```kotlin
+class MyMeasurement : FMeasurement("Measurement Name", "File", "Tag") {
+
+    var sourceDrain: SMU? = null
+    var fourProbe:   SMU? = null
+
+    val sdConfig = addInstrument("Source-Drain Channel", SMU::class) { sourceDrain = it }
+    val fpConfig = addInstrument("Four-Point Probe Channel", SMU::class) { fourProbe = it }
+
+    override fun checkForErrors(): List<String> {
+
+        val errors = new ArrayList<String>()
+
+        /* Only the source-drain channel is required for the measurement
+           The four-probe channel is optional */
+        if (sourceDrain == null) {
+            errors += "Source-Drain Channel is not configured"
+        }
+
+        return errors
+
+    }
+
+    override fun run(results: ResultTable) {
+
+        /* We know sourceDrain is not null, so we can tell Kotlin this
+           by using the !! assertion like so: */
+        val sourceDrain = sourceDrain!!
+
+        sourceDrain.turnOn()
+
+        /* Because fourProbe is optional, it may be null.
+           By putting a "?" before the dot we are telling
+           kotlin to only do this if fourProbe is not null */
+        fourProbe?.turnOn()
+
+        /* If a method call is supposed to return a value,
+           then in the event of fourProbe being null, the "?"
+           will instead cause it to return null. We can use the "?:"
+           operator to specify what value we'd like instead
+           of null. In this case we've chosen NaN (not a number) */
+        val voltage = fourProbe?.voltage ?: Double.NaN
+
+    }
+
+}
+```
+
 ## Example: Two Wire Conductivity
 
-Let's return to our example of `TWConductivity`.
+Let's return to our example of `TWConductivity`, using everything we've covered to write a full `FMeasurement` class:
+
+```kotlin
+class TWConductivity : FMeasurement("Two Wire Conductivity", "TWCond", "TWC") {
+
+    var ground:      SMU?    = null
+    var sourceDrain: SMU?    = null
+    var sourceGate:  SMU?    = null
+    var thermometer: TMeter? = null
+
+    val groundConfig      = addInstrument("Ground Channel (for SPAs)", SMU::class)       { ground      = it }
+    val sourceDrainConfig = addInstrument("Source-Drain Channel (required)", SMU::class) { sourceDrain = it }
+    val sourceGateConfig  = addInstrument("Source-Gate Channel (optional)", SMU::class)  { sourceGate  = it }
+    val thermometerConfig = addInstrument("Thermometer (optional)", TMeter::class)       { thermometer = it }
+
+    val delayTime           = IntegerParameter("Basic", "Delay Time", "ms", 500)
+    val repeatCount         = IntegerParameter("Basic", "Repeat Count", null, 10)
+    val repeatDelay         = IntegerParameter("Basic", "Repeat Delay", "ms", 0)
+    val sourceDrainVoltages = RangeParameter("Source-Drain", "Voltage", "V", 0.0, 60.0, 61)
+    val sourceGateVoltage   = DoubleParameter("Source-Gate", "Voltage", "V", 0.0)
+    val useSourceGate       = BooleanParameter("Source-Gate", "Use Gate?", null, false)
+
+    override fun checkForErrors(): List<String> {
+
+        val errors = ArrayList<String>()
+
+        // Source-Drain is always required
+        if (sourceDrain == null) {
+            errors += "Source-Drain Channel is not configured"
+        }
+
+        // Source-Gate is only required if we're using a gate voltage
+        if (useSourceGate.value && sourceGate == null) {
+            errors += "Source-Gate Channel is not configured"
+        }
+
+        return errors
+
+    }
+
+    override fun getColumns(): Array<Col> {
+
+        return arrayOf(
+            Col("SD Voltage", "V"),
+            Col("SD Current", "A"),
+            Col("SD Current Error", "A"),
+            Col("SG Voltage", "V"),
+            Col("SG Current", "A"),
+            Col("Temperature", "K")
+        )
+
+    }
+
+    override fun run(results: ResultTable) {
+
+        // Get user-configured parameter values
+        val sdVoltages = sourceDrainVoltages.value
+        val sgVoltage  = sourceGateVoltage.value
+        val useGate    = useSourceGate.value
+        val delay      = delayTime.value
+        val repeat     = repeatCount.value
+        val repDelay   = repeatDelay.value
+
+        // Source-Drain cannot be null
+        val sourceDrain = sourceDrain!!
+
+        // If we're not using gate, then just make it null
+        val sourceGate  = if (useGate) sourceGate else null
+
+        // Turn everything off while we set them up - just in case
+        sourceDrain.turnOff()
+        ground?.turnOff()
+        sourceGate?.turnOff()
+
+        // Apply optional voltages if configured
+        ground?.voltage     = 0.0
+        sourceGate?.voltage = sgVoltage
+
+        // Set up first voltage value
+        sourceDrain.voltage = sdVoltages.first()
+
+        // Turn everything back on
+        ground?.turnOn()
+        sourceGate?.turnOn()
+        sourceDrain.turnOn()
+
+        for (voltage in sdVoltages) {
+
+            sourceDrain.voltage = voltage
+            sleep(delay)
+
+            // Take repeat measurements of current, with given delay in-between repeats
+            val current = Repeat.run(repeat, repDelay) { sourceDrain.current }
+
+            results.addData(
+                voltage,                               // Source-Drain Voltage
+                current.mean,                          // Mean of repeat current measurements
+                current.standardDeviation,             // Estimate error from std deviation
+                sourceGate?.voltage ?: Double.NaN,     // SG Voltage, NaN if no gate
+                sourceGate?.current ?: Double.NaN,     // SG Current, NaN if no gate
+                thermometer?.temperature ?: Double.NaN // Temperature, NaN if no thermometer
+            )
+
+        }
+
+    }
+
+    override fun onInterrupt() {
+        // Nothing to do here
+    }
+
+    override fun onError() {
+        // Nothing to do here
+    }
+
+    override fun onFinish() {
+
+        // runRegardless will run the code it's given and ignore any exceptions it might throw
+        // this is important here, as we don't want one of these failing to stop it from
+        // trying to run the rest of them
+        runRegardless { sourceDrain?.turnOff() }
+        runRegardless { ground?.turnOff() }
+        runRegardless { sourceGate?.turnOff() }
+
+    }
+
+}
+```
