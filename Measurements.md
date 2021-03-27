@@ -1,10 +1,24 @@
 # Measurement Classes
 
-To define measurement routines, FetCh makes use of the `Measurement` class in jisa. However, since all measurements need to have some common functionality in FetCh, we actually use an extension of the `Measurement` class called `FMeasurement` (the "F" stands for FetCh).
+Measurement routines in FetCh are defined by `FMeasurement` (i.e. "FetCh
+Measurement") classes. These follow a specific format that allows FetCh to
+interface with them - automatically generating the necessary graphical user
+interfaces (i.e. text boxes, buttons etc) needed to facilitate their use by the
+user.
 
-Here we shall describe how such classes are defined.
+This means that the measurements themselves are completely decoupled from the
+user interface code so that you don't need to know a thing about how the GUI in
+FetCh works to introduce a new measurement type.
 
-## Defining an FMeasurement
+In total, we need to do five things:
+
+1. Give the measurement a name and unique identifier
+2. Define what parameters we need to ask the user for before running
+3. Define what instruments need selection and configuration by the user before running
+4. Write the code for what we want the measurement to do when run
+5. Define how data from these measurements should be processed and plotted
+
+## 1. Giving it a name
 
 The first thing to do is to define your class. Create a new Kotlin class and make it extends `FMeasurement` like so:
 
@@ -14,11 +28,16 @@ class MyMeasurement : FMeasurement(name, fileName, tag) {
 }
 ```
 
-The three argument you need to give to the `FMeasurement` constructor are:
-
-- `name ------` This is the human-readable name of the measurement
-- `fileName --` This is what you want the default file-name for measurements of this type to be
-- `tag -------` This is the tag - unique to this type of measurement - you want to be written in the result files it generates to identify it as being of this measurement type
+If you are unfamiliar with Kotlin's syntax, this essentially means: *define a new
+class called "MyMeasurement" that extends from the FMeasurement class*. As we
+can see `FMeasurement` needs to be provided with three parameters: `name`,
+`fileName` and `tag`. Quite simply, `name` is just what you want the
+human-readable name of the measurement type to be - this is the text that FetCh
+will use when referring to this type of measurement to the user. The second
+parameter, `fileName`, is what you want it to use as the default file name to
+use when saving results from this type of measurement. Finally, `tag`, should be
+a unique label that will be written to files produced by this measurement so
+that FetCh can later recognise them as such when loading them back in later.
 
 For instance, if we wanted to write a two-wire conductivity measurement:
 
@@ -28,106 +47,167 @@ class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWCond
 }
 ```
 
-Therefore, when a measurement of this type is run, it will show-up in any graphic user interface elements as a "Two-Wire Conductivity Measurement", will create files called "TWConductivity" (unless the user overrides that) and each of those files will have a "type" attribute embedded in them with value "TWC" to indentify them as two-wire conductivity measurements to FetCh.
+Therefore, when a measurement of this type is run, it will show-up in any
+graphical user interface elements as a "Two-Wire Conductivity Measurement", will
+create files called "TWConductivity" (unless the user overrides that) and each
+of those files will have a label of "TWC" embedded in them to indentify them as
+two-wire conductivity result files to FetCh.
 
-## FMeasurement Structure
+We have now defined a new measurement, by essentially giving it a name. However,
+we still need to:
 
-When you have defined your class, you will likely see errors telling you to implement missing methods. This is because all `FMeasurement` classes need to implement specific methods. These are shown below along with a brief description of what they should do:
+1. Define what parmeters the user needs to give the measurement
+2. Define what instruments/channels the user needs to supply for the measurement
+3. Define what the measurement is going to do
+
+## 2. Defining required user-input parameters
+
+Now that we have our class, we can start adding things to it. The first thing to
+think about and add is what parameters we want it to tell FetCh to ask the user
+for. For instance, if we continue with our two-wire conductivity example, we
+would want FetCh to ask the user for what values of current to sweep over.
+
+The first thing to do is define class variables to hold the values of these
+parameters. Then you need to register them as being measurement parameters by
+use of the `addParameter(...)` method in the `init` block of your class. This
+requires you to specify the section title you want the parameter to be displayed
+under, the name of the parameter itself, the default value of the parameter and
+what to do with the value when it has been confirmed by the user by using a
+lambda like so:
 
 ```kotlin
-class MyMeasurement : FMeasurement("Measurement Name", "FileName", "Tag") {
+addParameter("Section", "Name", variable) { variable = it }
+```
 
+For our example, let's say we want:
 
-    /**
-     * This method is called before the measurement is run 
-     * to check that everything's in order. It should make 
-     * sure that every instrument/channel that is needed to 
-     * run the measurement is present. Any errors should be 
-     * returned as a list of strings. The measurement will
-     * only proceed if this method returns an empty list.
-     */
-    override fun checkForErrors(): List<String> {
+- Delay time between setting current and measuring voltage
+- A text field to enter any notes about the measurement
+- Number of repeat measurements to take
+- Checkbox to enable/disable averaging
+- Range input for source-drain current values to source
 
-    }
+We would therefore write:
 
-    /**
-     * This method should return an array of Col objects,
-     * defining the structure of the ResultTable this
-     * measurement should produce.
-     */
-    override fun getColumns(): Array<Col> {
+```kotlin
+class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+    
+    var delay   = 500
+    var notes   = ""
+    var repeats = 10
+    var useAvg  = true
+    var range   = Range.linear(-10e-6, +10e-6, 5)
 
-    }
+    init {
 
-    /**
-     * This is where the main bulk of the measurement resides.
-     * This method should perform the actual measurement this
-     * class is supposed to represent. The ResultTable object
-     * for results of the measurement is passed as the "results"
-     * argument.
-     *
-     * This method can end in one of three ways:
-     *
-     * 1. Success   - the code runs until the end of the method and
-     *                returns successfully. onFinish() is then called
-     *                immediately after
-     *
-     * 2. Interrupt - the code was interrupted by the user pressing
-     *                "stop" and ends by throwing an interrupt exception.
-     *                onInterrupt() is then called immediately after
-     *                followed by onFinish()
-     *
-     * 3. Error     - the measurement encounters an error and ends by
-     *                throwing a general exception. onError() is then
-     *                called immediately after followed by onFinish()
-     */
-    override fun run(results: ResultTable) {
-
-    }
-
-    /**
-     * If the run() method is interrupted by the user pressing
-     * the "stop" button, this method gets called immediately
-     * after the interrupt. This is often just left blank, but
-     * can be handy if you want to log somewhere that your
-     * measurement was interrupted.
-     */
-    override fun onInterrupt() {
-
-    }
-
-    /**
-     * If the run() method throws a general exception then this
-     * method is called immediately afterwards. This is also often
-     * left blank since FetCh performs its own error handling
-     */
-    override fun onError() {
-
-    }
-
-    /**
-     * This method is always called after run() finishes - regardless
-     * of whether it finished successfully, in error or was interrupted.
-     * In the case of it being interrupted, it's called immediately
-     * after onInterrupt(). This is normally where you'd put code to
-     * turn off all instruments/channels and just generally make sure
-     * everything is returned to a safe state after a measurement.
-     */
-    override fun onFinish() {
+        addParameter("Basic", "Delay Time [s]", delay/1000.0) { delay   = (it * 1000).toInt() }
+        addParameter("Basic", "Notes", notes)                 { notes   = it }
+        addParameter("Averaging", "Repeat Count", repeats)    { repeats = it }
+        addParameter("Averaging", "Use Averaging", useAvg)    { useAvg  = it }
+        addParameter("Source-Drain", "Current [A]", range)    { range   = it }
 
     }
 
 }
 ```
 
-When a measurement is run the following will happen:
+If we were to define our parameters as we have done above then when trying to
+add a measurement of this type to the measurement queue Fetch will present the
+user will the following window:
 
-1. `checkForErrors()` is called - if it returns anything other than an empty list the measurement will end now in error with the error strings in the returned list displayed to the user.
-2. A new `ResultTable` will be generated by using the columns returned by `getColumns()`.
-3. `run()` is called, with the new `ResultTable` object passed to it as the `results` argument.
-4. If `run()` was interrupted `onInterrupt()` is called.
-5. If `run()` throws an Exception `onError()` is called.
-6. `onFinish()` is then always called regardless of what happened in steps 4 and 5.
+<p align="center"><img src="https://i.imgur.com/DtyHLxl.png"/></p>
+
+Note that a parameter called "Name" is always automatically added to the "Basic"
+section with its default value being what we defined as the `fileName` when
+defining the class. This is what's used by FetCh to determine the file name of
+the outputted CSV data from this measurement.
+
+## 3. Defining required instruments
+
+Similar to how FetCh asks the user to input required parameters for the
+measurement, it can also ask the user to select which instruments/channels they
+would like to be used for specific purposes - allowing for said instruments to
+be configured in the process. This is defined similarly by using the
+`addInstrument(...)` method.
+
+Much like with parameters, you need to first define a variable to hold onto the
+instrument once it's configured followed by you registering it in the `init`
+block. However, depending on whether the instrument is required for the measured
+or is optional, you will need to do this slightly differently.
+
+For required instruments you will need to declare your variable with the
+`lateinit` keyword and declare the type. For optional instruments you do not use
+the `lateinit` keyword and declare the type with a `?` to indicate that it's
+"nullable" and assign it `null`.
+
+```kotlin
+// Required instrument
+lateinit var required: Type
+
+// Optional instrument
+var optional: Type? = null
+```
+
+For the instrument type you will want to specify the relevant JISA instrument
+interface for the type of instrument you need. These are:
+
+- `VMeter` - Voltmeter
+- `IMeter` - Ammeter
+- `VSource` - Voltage Source
+- `ISource` - Current Source
+- `IVMeter` - Multimeter
+- `IVSource` - Voltage and Current Source
+- `SMU` - Source-Measure Unit
+- `TMeter` - Thermometer
+- `TC` - Temperature Controller
+- `LockIn` - Lock-in amplifier
+- `DPLockIn` - Dual-Phase Lock-in amplifier
+
+```kotlin
+class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+    
+    var delay   = 500
+    var notes   = ""
+    var repeats = 10
+    var useAvg  = true
+    var range   = Range.linear(-10e-6, +10e-6, 5)
+
+    lateinit var currentSource: ISource
+    lateinit var voltMeter: VMeter
+
+    var thermometer: TMeter? = null
+
+
+    init {
+
+        addParameter("Basic", "Delay Time [s]", delay/1000.0) { delay   = (it * 1000).toInt() }
+        addParameter("Basic", "Notes", notes)                 { notes   = it }
+        addParameter("Averaging", "Repeat Count", repeats)    { repeats = it }
+        addParameter("Averaging", "Use Averaging", useAvg)    { useAvg  = it }
+        addParameter("Source-Drain", "Current [A]", range)    { range   = it }
+
+        addRequiredInstrument("Current Source", ISource::class) { currentSource = it }
+        addRequiredInstrument("Voltmeter", VMeter::class)       { voltMeter     = it }
+        addOptionalInstrument("Thermometer", TMeter::class)     { thermometer   = it }
+
+    }
+
+}
+```
+
+## 4. Writing the measurement code
+
+## 5. Defining what to do with the data
+
+## FMeasurement Structure
+
+
+
+## The `checkForErrors()` Method
+
+This method for making sure that everything is in-order before the measurement
+is started. Generally speaking, this is where you will make sure that every
+instrument that your measurement will require has been configured by the user
 
 ## User-Configurable Parameters
 
@@ -243,7 +323,7 @@ class MyMeasurement : FMeasurement("Measurement Name", "File", "Tag") {
 
     override fun checkForErrors(): List<String> {
 
-        val errors = new ArrayList<String>()
+        val errors = ArrayList<String>()
 
         /* Only the source-drain channel is required for the measurement
            The four-probe channel is optional */
