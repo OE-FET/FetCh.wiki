@@ -188,7 +188,7 @@ class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWCond
 
         addRequiredInstrument("Current Source", ISource::class) { currentSource = it }
         addRequiredInstrument("Voltmeter", VMeter::class)       { voltMeter     = it }
-        addOptionalInstrument("Thermometer", TMeter::class)     { thermometer   = it }
+        addOptionalInstrument("Thermometer", TMeter::class)     { thermometer   = it +}
 
     }
 
