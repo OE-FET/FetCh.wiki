@@ -132,8 +132,7 @@ equal to the number of milliseconds we need to pause for.
 Similar to how FetCh asks the user to input required parameters for the
 measurement, it can also ask the user to select which instruments/channels they
 would like to be used for specific purposes - allowing for said instruments to
-be configured in the process. This is defined similarly by using the
-`addInstrument(...)` method. Much like with parameters, this is done by
+be configured in the process. Much like with parameters, this is done by
 delegation. However, this time there's two options: `requiredConfig` and
 `optionalConfig`:
 
