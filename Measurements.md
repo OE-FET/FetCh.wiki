@@ -443,7 +443,7 @@ override fun onFinish() {
 ```
 
 We can make this even safer, by wrapping each inside a `Util.runRegardless` call
-so that if, say, `currentSource.turnOff()`, fails and throws and exception it
+so that if, say, `currentSource.turnOff()`, fails and throws an exception it
 will ignore it and still continue with turning off the voltmeter at least:
 
 ```kotlin
