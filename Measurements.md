@@ -15,8 +15,9 @@ In total, we need to do five things:
 1. Give the measurement a name and unique identifier
 2. Define what parameters we need to ask the user for before running
 3. Define what instruments need selection and configuration by the user before running
-4. Write the code for what we want the measurement to do when run
-5. Define how data from these measurements should be processed and plotted
+4. Define what structure the data from the measurement should take
+5. Write the code for what we want the measurement to do when run
+6. Define how data from these measurements should be processed and plotted
 
 ## 1. Giving it a name
 
@@ -67,53 +68,44 @@ think about and add is what parameters we want it to tell FetCh to ask the user
 for. For instance, if we continue with our two-wire conductivity example, we
 would want FetCh to ask the user for what values of current to sweep over.
 
-The first thing to do is define class variables to hold the values of these
-parameters. Then you need to register them as being measurement parameters by
-use of the `addParameter(...)` method in the `init` block of your class. This
-requires you to specify the section title you want the parameter to be displayed
-under, the name of the parameter itself, the default value of the parameter and
-what to do with the value when it has been confirmed by the user by using a
-lambda like so:
-
-```kotlin
-addParameter("Section", "Name", variable) { variable = it }
-```
-
-For our example, let's say we want:
-
-- Delay time between setting current and measuring voltage
-- A text field to enter any notes about the measurement
-- Number of repeat measurements to take
-- Checkbox to enable/disable averaging
-- Range input for source-drain current values to source
-
-We would therefore write:
+This done by using a feature of Kotlin called "variable delegation". Essentially
+what we will do is define a variable for each parameter and "delegate" it to
+FetCh to fill-in for us when it asks the user what they want it to be. We do
+this by using the `by` keyword and calling `input(...)` like so:
 
 ```kotlin
 class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
-    
-    var delay   = 500
-    var notes   = ""
-    var repeats = 10
-    var useAvg  = true
-    var range   = Range.linear(-10e-6, +10e-6, 5)
 
-    init {
-
-        addParameter("Basic", "Delay Time [s]", delay/1000.0) { delay   = (it * 1000).toInt() }
-        addParameter("Basic", "Notes", notes)                 { notes   = it }
-        addParameter("Averaging", "Repeat Count", repeats)    { repeats = it }
-        addParameter("Averaging", "Use Averaging", useAvg)    { useAvg  = it }
-        addParameter("Source-Drain", "Current [A]", range)    { range   = it }
-
-    }
+    val parameter by input("Section", "Name", defaultValue)
 
 }
 ```
 
-If we were to define our parameters as we have done above then when trying to
-add a measurement of this type to the measurement queue Fetch will present the
-user will the following window:
+FetCh will figure out what type of input you're after based on what you provide
+as the `defaultValue`. Let's say that we want to ask the user for:
+
+- How long to wait between setting current and measuring voltage
+- Any notes to attach to the measurement
+- The number of repeat measurements to take for averaging
+- Whether to use averaging
+- The values of source-drain current to sweep over
+
+Then we would write:
+
+```kotlin
+class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+
+    val delay    by input("Basic", "Delay Time [s]", 0.5)
+    val notes    by input("Basic", "Notes", "")
+    val repeats  by input("Averaging", "Repeat Count", 10)
+    val average  by input("Averaging", "Use Averaging", true)
+    val currents by input("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6)) 
+
+}
+```
+
+As a result of this, when the user gets to setting-up a measurement of this
+type, they will now see the following:
 
 <p align="center"><img src="https://i.imgur.com/DtyHLxl.png"/></p>
 
@@ -122,34 +114,42 @@ section with its default value being what we defined as the `fileName` when
 defining the class. This is what's used by FetCh to determine the file name of
 the outputted CSV data from this measurement.
 
+However, sometimes we don't want to use exactly the same value as entered by the
+user. For example, our delay time is to be input by user in seconds, but to make
+the program pause we need to tell it how long in integer milliseconds.
+Therefore, we can additionally define a mapping to convert the value into ms, by
+using the `map` function like so:
+
+```kotlin
+val delay by input("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
+```
+
+This way, when we access `delay` in our code, it will contain an integer values
+equal to the number of milliseconds we need to pause for.
+
 ## 3. Defining required instruments
 
 Similar to how FetCh asks the user to input required parameters for the
 measurement, it can also ask the user to select which instruments/channels they
 would like to be used for specific purposes - allowing for said instruments to
 be configured in the process. This is defined similarly by using the
-`addInstrument(...)` method.
-
-Much like with parameters, you need to first define a variable to hold onto the
-instrument once it's configured followed by you registering it in the `init`
-block. However, depending on whether the instrument is required for the measured
-or is optional, you will need to do this slightly differently.
-
-For required instruments you will need to declare your variable with the
-`lateinit` keyword and declare the type. For optional instruments you do not use
-the `lateinit` keyword and declare the type with a `?` to indicate that it's
-"nullable" and assign it `null`.
+`addInstrument(...)` method. Much like with parameters, this is done by
+delegation. However, this time there's two options: `requiredConfig` and
+`optionalConfig`:
 
 ```kotlin
-// Required instrument
-lateinit var required: Type
-
-// Optional instrument
-var optional: Type? = null
+val requiredInstrument by requiredConfig("Name 1", Type::class)
+val optionalInstrument by optionalConfig("Name 2", Type::class)
 ```
+The difference between the two is that an instrument delegated by use of
+`requiredConfig` requires the user to select a connected device to be that
+instrument - causing the measurement to give an error if not - whereas the
+`optionalConfig` can be left as "None" or disconnected. As an example, you may
+want the user to be able to optionally configure a thermometer to record
+temperature throughout a measurement or to just be ignored if they don't.
 
-For the instrument type you will want to specify the relevant JISA instrument
-interface for the type of instrument you need. These are:
+For the `Type` argument, you should choose one of the instrument types provided
+by `JISA`. Here's a list of the most common:
 
 - `VMeter` - Voltmeter
 - `IMeter` - Ammeter
@@ -162,254 +162,399 @@ interface for the type of instrument you need. These are:
 - `TC` - Temperature Controller
 - `LockIn` - Lock-in amplifier
 - `DPLockIn` - Dual-Phase Lock-in amplifier
+- `Spectrometer` - Spectrometer
+- `EMController` - Electromagnet Controller/Power Supply
+
+You can also specify a condition under which an optional instrument will become
+required. This is done by using the `unless` function. For instance, let's say
+that for our `TWConductivity` measurement, we want the user to be able to
+optionally apply a gate voltage to their device while it's being measured. In
+such a case, we would need a voltage source (`VSource`) to apply this voltage,
+but only if the user has chosen a non-zero gate voltage. Therefore we would write:
+
+```kotlin
+val gateVoltage by input("Basic", "Gate Voltage [V]", 0.0)
+
+val gate by optionalConfig("Gate Voltage Source", VSource::class) unless { gateVoltage != 0.0 }
+```
+
+This should basically read as "the source-gate voltage source is optional unless
+the gate voltage is not zero". Therefore, if the user were to enter a non-zero
+gate voltage but not configure the gate voltage source, the measurement would
+throw an error saying so.
+
+Taking our example of `TWConductivity`, we want a current source (`ISource`) and a
+voltmeter (`VMeter`) which are both required and an optional thermometer
+(`TMeter`) to measure temperature if present. Therefore we would add:
 
 ```kotlin
 class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+
+    val currentSource by requiredConfig("Current Source", ISource::class)
+    val voltMeter     by requiredConfig("Voltmeter", VMeter::class)
+    val thermometer   by optionalConfig("Thermometer", TMeter::class)
+
+    // User input parameters that we added in the previous section
+    val delay    by input("Basic", "Delay Time [s]", 0.5) { (it * 1e3).toInt() }
+    val notes    by input("Basic", "Notes", "")
+    val repeats  by input("Averaging", "Repeat Count", 10)
+    val average  by input("Averaging", "Use Averaging", true)
+    val currents by input("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6)) 
+
+}
+```
+
+The result is that now the "Instruments" tab of the measurement configuration
+window will now look like this:
+
+<p align="center"><img src="https://i.imgur.com/XOsvdv0.png"/></p>
+
+Since "Current Source" and "Voltmeter" are both required, if the user were to
+run this measurement without changing them from being "None" an error would be
+thrown. As an example, here's a screenshot showing the user having chosen to use
+an SMU as both current source and voltmeter, but not having chosen any
+thermometer:
+
+<p align="center"><img src="https://i.imgur.com/VN6n6f2.png"/></p>
+
+Configured like this, the measurement will run fine because the "Thermometer"
+instrument is only optional.
+
+## 4. Defining the results structure
+
+We now have our class, name/tag, input parameters and instrument configurations
+all defined:
+
+```kotlin
+class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+
+    // Instrument configs
+    val currentSource by requiredConfig("Current Source", ISource::class)
+    val voltMeter     by requiredConfig("Voltmeter", VMeter::class)
+    val thermometer   by optionalConfig("Thermometer", TMeter::class)
+
+    // Input parameters
+    val delay    by input("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
+    val notes    by input("Basic", "Notes", "")
+    val repeats  by input("Averaging", "Repeat Count", 10)
+    val average  by input("Averaging", "Use Averaging", true)
+    val currents by input("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6))
     
-    var delay   = 500
-    var notes   = ""
-    var repeats = 10
-    var useAvg  = true
-    var range   = Range.linear(-10e-6, +10e-6, 5)
-
-    lateinit var currentSource: ISource
-    lateinit var voltMeter: VMeter
-
-    var thermometer: TMeter? = null
-
-
-    init {
-
-        addParameter("Basic", "Delay Time [s]", delay/1000.0) { delay   = (it * 1000).toInt() }
-        addParameter("Basic", "Notes", notes)                 { notes   = it }
-        addParameter("Averaging", "Repeat Count", repeats)    { repeats = it }
-        addParameter("Averaging", "Use Averaging", useAvg)    { useAvg  = it }
-        addParameter("Source-Drain", "Current [A]", range)    { range   = it }
-
-        addRequiredInstrument("Current Source", ISource::class) { currentSource = it }
-        addRequiredInstrument("Voltmeter", VMeter::class)       { voltMeter     = it }
-        addOptionalInstrument("Thermometer", TMeter::class)     { thermometer   = it +}
-
-    }
-
 }
 ```
 
-## 4. Writing the measurement code
-
-## 5. Defining what to do with the data
-
-## FMeasurement Structure
-
-
-
-## The `checkForErrors()` Method
-
-This method for making sure that everything is in-order before the measurement
-is started. Generally speaking, this is where you will make sure that every
-instrument that your measurement will require has been configured by the user
-
-## User-Configurable Parameters
-
-If you want your measurement to have parameters that the user can define themselves when adding an instance of your measurement to the measurement queue, you can do so by creating `Parameter` objects. Quite simply, you just need to define them in your measurement class and assign them to a class variable.
-
-There are different types of `Parameter` object depending on what data-type the user is required to input. For instance, you may want a number or you may want a checkbox. The different types are listed below:
+However, deriving a class from `FMeasurement` requires us to implement a certain number
+of methods in the class. The first of these is `getColumns()` which is used to
+define what structure the `ResultTable` that will hold the results of this
+measurement will have. This is done by `getColumns()` returning an array of
+`Col` objects:
 
 ```kotlin
-// For general numbers
-DoubleParameter("Section", "Name", "Unit", defaultValue)
-
-// For integer numbers
-IntegerParameter("Section", "Name", "Unit", defaultValue)
-
-// For check-boxes
-BooleanParameter("Section", "Name", "Unit", defaultValue)
-
-// For numerical ranges (useful for sweeps)
-RangeParameter("Section", "Name", "Unit", defaultMin, defaultMax, defaultStepCount)
-
-// For text
-StringParameter("Section", "Name", "Unit", "Default Value")
+override fun getColumns(): Array<Col> {
+    ...
+}
 ```
 
-The first argument, `"Section"`, defines which section of the configuration window this parameter will be shown in when presented to the user. The second argument, `"Name"`, defines the text that will display next to the input field. The `defaultValue` argument is whatever the default value of the field should be if there's no previous value to load-up. If the field doesn't have any units then just supply it with `null` for the unit argument.
+In our example, we want to record:
 
-For instance, if we wanted the user to specify a range of voltages to sweep over, and how many times they wanted to perform this sweep we could write:
+- Injected current
+- Measured voltage
+- Temperature (or NaN if no thermometer present)
+
+Therefore we would add the following `getColumns()` method to our class:
 
 ```kotlin
-class MyMeasurement : FMeasurement("Measurement Name", "File", "Tag") {
-
-    val voltageRangeParam = RangeParameter("Sweep", "Voltage", "V", 0.0, 60.0, 61)
-    val sweepCountParam   = IntegerParameter("Sweep", "No. Sweeps", null, 5)
+class TWConductivity : FMeasurement(...) {
 
     ...
+    
+    override fun getColumns(): Array<Col> {
 
+        return arrayOf(
+            Col("Injected Current", "A"),
+            Col("Measured Voltage", "V"),
+            Col("Temperature", "K")
+        )
+
+    }
+    
 }
 ```
 
-The result is that now when the user adds the measurement FetCh will automatically generate the following graphical interface for the user to specify what they want for these parameters like so:
+## 5. Writing the measurement code
 
-<p align="center"><img src="https://i.imgur.com/vjtPHlh.png"/></p>
+Now we get to the meat of the endeavour: writing the code that runs the
+measurement itself. This is done by implementing two methods in our class:
+`run(results: ResultTable)` and `onFinish()`:
 
-> Note that the Name field is automatically supplied by FetCh with the default value being the file name defined when defining the `FMeasurement` class. This is used to determine the file name to use for outputting the results of the measurement.
-
-You can access the values that the user has input by calling `.value` on the object in the `run()` method.
 ```kotlin
-class MyMeasurement : FMeasurement("Measurement Name", "File", "Tag") {
-
-    val voltageRangeParam = RangeParameter("Sweep", "Voltage", "V", 0.0, 60.0, 61)
-    val sweepCountParam   = IntegerParameter("Sweep", "No. Sweeps", null, 5)
+class TWConductivity : FMeasurement(...) {
 
     ...
-
+    
     override fun run(results: ResultTable) {
 
-        val voltages = voltageRangeParam.value
-        val count    = sweepCountParam.value
+    }
+    
+    override fun onFinish() {
 
-        for (i in 0 until count) {
+    }
+    
+}
+```
 
-            for (voltage in voltages) {
+In brief, `run()` is called when the measurement is to be run and `onFinish()`
+is always called after a measurement has finished regardless of whether it ran
+successfully, was interrupted or threw an exception.
 
-                // Measurement code here
+> *This section will assume that you are already familiar with using the standard
+> instrument control implementations from `JISA` to control your instruments. If
+> you are not, then please go and visit the [relevant JISA Wiki
+> pages](https://github.com/OE-FET/JISA/wiki). For instance, for SMUs see
+> [here](https://github.com/OE-FET/JISA/wiki/Using-SMUs).*
 
-            }
+### 5.1 Optional instruments - nullable values in Kotlin
 
-        }
+By the time `run()` is called, all the variables we delegated to be user-input
+values or instruments should be holding the correct values, so we can just use
+them directly in the `run()` code. However, there is one thing to note. If an
+instrument is optional, its value may be `null` if the user has chosen to not
+set it. However, Kotlin makes working will nullable values easy.
+
+In Kotlin, if it's possible for a variable to be `null` you cannot simply just
+assume it to not be `null` - you will get a compiler error if you do so.
+Instead, Kotlin provides us with the `?` operator. By putting a `?` into an
+expression, you are telling Kotlin that you only want it to evaluate what's to
+the right of the `?` if what's to the left of `?` is not `null`.
+
+In its most basic usage, you could write:
+
+```kotlin
+smu?.turnOn()
+```
+
+which is that same as writing:
+
+```kotlin
+if (smu != null) {
+    smu.turnOn()
+}
+```
+
+Slightly more complicated is when you want to retrieve a value using something
+that may be `null`. In this case, we need to make use of the `?:` operator which
+tells Kotlin what to return instead when what's to the left of it is `null`. For
+instance, if we wanted to measure the voltage on our optional `SMU` or just
+assume it's `0.0` if `smu` is `null`, then we would write:
+
+```kotlin
+val measured = smu?.voltage ?: 0.0
+```
+
+which is the same as writing:
+
+```kotlin
+val attempt  = smu?.voltage
+val measured = if (attempt != null) { attempt } else { 0.0 }
+```
+
+### 5.2 The `run()` method
+
+The `run()` method is where the main bulk of the measurement code goes. This is
+where you should instruct your various instruments to apply and measure values,
+recording them in the `results` object that it is passed as an argument.
+
+In our case we will want to sweep over the user-input values of current, waiting
+for the user-defined delay time before measuring the resulting voltages. We also
+want to record the temperature if a thermometer is configured at each point,
+otherwise just record `NaN` for temperature. Therefore, we'd add the following
+`run()` method to our class:
+
+```kotlin
+override fun run(results: ResultTable) {
+
+    // Make sure current source is safe
+    currentSource.current = 0.0
+
+    // If the user ticked the box, then tell the voltmeter to use averaging
+    if (averaging) {
+        voltMeter.averageMode  = AMode.MEAN_REPEAT
+        voltMeter.averageCount = repeats
+    } else {
+        voltMeter.averageMode  = AMode.NONE
+    }
+
+    // Make sure they're both on
+    currentSource.turnOn()
+    voltMeter.turnOn()
+
+    for (current in currents) {
+
+        // Source the value of current and wait delay time
+        currentSource.current = current
+        sleep(delay)
+
+        // Measure and record all values
+        results.addData(
+            currentSource.current,
+            voltmeter.voltage,
+            thermometer?.temperature ?: Double.NaN
+        )
 
     }
 
 }
 ```
 
-## User-Configurable Instruments
+Note that we do not turn off the `currentSource` and `voltMeter` instruments
+here. This is because we are saving that for the `onFinish()` method.
 
-If you want the user to be able to specify which instruments to use for what purposes as well as set their parameters with instrument configuration panels, then you can do that too. To do this, you need to do two things: you need to add the instrument configuration to the measurement and you need to create a variable that FetCh can then assign the configured instrument to when the measurement runs.
+Notice that we use the method `sleep()` to cause the measurement to pause for
+the configured delay time. This method is provided by `FMeasurement` and it is
+important that you use only this method for such pauses as it ties into FetCh's
+method of being able to stop a measurement early when the user presses the
+"Stop" button.
 
-For instance, let's say we wanted our measurement to require two SMU channels: one for the source-drain channel but also one to measure a four-point-probe voltage:
+If your measurement does not contain any pauses, then you should include calls
+to `checkPoint()` periodically in your `run()` method. This makes the
+measurement check to see whether the "Stop" button has been pressed and causes
+the measurement to end if it has. Therefore, you should put `checkPoint()` calls
+wherever in your `run()` method it is safe for the measurement to end early if
+needed.
+
+If your `run()` method contains no `sleep()` or `checkPoint()` methods then
+FetCh may be required to wait until your measurement has finished before ending
+the measurement queue.
+
+### 5.3 The `onFinish()` method
+
+This is where you should write whatever code you need to return the configured
+instruments to a safe state. This method will always run immediately after the
+`run()` method regardless of how it ended (i.e. it finished, it was interrupted
+early or it encountered an error).
+
+In our case we have a current source and a voltmeter that will both need turning
+off:
 
 ```kotlin
-class MyMeasurement : FMeasurement("Measurement Name", "File", "Tag") {
+override fun onFinish() {
+    currentSource.turnOff()
+    voltMeter.turnOff()
+}
+```
 
-    // First we define variables that will hold the instruments when run
-    var sourceDrain: SMU? = null
-    var fourProbe:   SMU? = null
+We can make this even safer, by wrapping each inside a `Util.runRegardless` call
+so that if, say, `currentSource.turnOff()`, fails and throws and exception it
+will ignore it and still continue with turning off the voltmeter at least:
 
-    // Now we define the configurations. The bit in the {...} tells it where to assign
-    // the configured instrument object once its configured and ready for use. For instance
-    // { sourceDrain = it } should read as: "assign it to sourceDrain".
-    val sdConfig = addInstrument("Source-Drain Channel", SMU::class) { sourceDrain = it }
-    val fpConfig = addInstrument("Four-Point Probe Channel", SMU::class) { fourProbe = it }
+```kotlin
+override fun onFinish() {
+    Util.runRegardless { currentSource.turnOff() }
+    Util.runRegardless { voltMeter.turnOff() }
+}
+```
+
+## 6. Telling FetCh what to do with the data
+
+At this point, you are technically done. You can stop writing, run FetCh and
+your measurement should be visible in the "Add" menu on the measurement queue.
+However, you will likely also want to configure what FetCh should do with the
+data your measurement produces. For instance, unless you configure it yourself,
+the plot of your measurement FetCh creates is liable to be rather poor.
+Additionally, if you want FetCh to be able to perform any sort of analysis on
+your results, you will need to define how it should do that too.
+
+### 6.1 Defining plots
+
+Unless we tell FetCh how to plot data from this measurement it will just plot
+every column of the measurement `ResultTable` against its first. To define this,
+we must `override` the `createPlot()` method, returning a `FetChPlot` object, in
+our class:
+
+```kotlin
+class TWConductivity : FMeasurement(...) {
+
+    ...
+    
+    override fun createPlot(results: ResultTable): FetChPlot {
+
+    }
+    
+}
+```
+
+`FetChPlot` objects are just standard jisa `Plot` objects, but with the standard
+FetCh toolbar buttons added and mouse interactivity enabled by default etc. In
+this method we then just need to create whatever plot we want of the data in the
+`data` argument and return it.
+
+> *If you are unfamiliar with jisa `Plot` objects then you can read-up about
+> them on their [JISA Wiki Page](https://github.com/OE-FET/JISA/wiki/Plots).*
+
+In our example, we want to plot "Injected Current" (column 0) on the x-axis and
+"Measured Voltage" (column 1) on the y-axis. Therefore we would write:
+
+```kotlin
+override fun createPlot(data: ResultTable): FetChPlot {
+
+    val plot = FetChPlot("Two Wire Conductivity")
+
+    plot.createSeries().watch(data, 0, 1)
+
+    return plot
 
 }
 ```
 
-The reason why the variables are defined as being type `SMU?` instead of just `SMU` is that the configuration panels could return `null` if the user chooses not to configure the instrument/channel. In some cases this may be desired - where certain channels are optional for instance. The `?` indicates that the variable can either hold an `SMU` object or `null` (i.e. it is "nullable").
+Now, when the measurement is running and when looking at the measurement in the
+"Results" page, the plot will look like this:
 
-Now, when configuring the measurement the user will see the following on the "Instruments" tab of the configuration window:
+<p align="center"><img src="https://i.imgur.com/TQT7Fbf.png"/></p>
 
-<p align="center"><img src="https://i.imgur.com/OxuhEpQ.png"/></p>
+### 6.2 Defining result analysis
 
-By the time `checkForErrors()` and `run()` are called, the objects representing the configured instruments/channels from these panels will have been assigned to the `sourceDrain` and `fourProbe` variables respectively, thus allowing easy access.
+> *This part is more complicated and it may very well be that you can do without
+> FetCh being able ot analyse your data itself. As things stand I am leaving the
+> writing of this section for a later date as it will probably require a wiki page
+> of its own.*
 
-```kotlin
-class MyMeasurement : FMeasurement("Measurement Name", "File", "Tag") {
-
-    var sourceDrain: SMU? = null
-    var fourProbe:   SMU? = null
-
-    val sdConfig = addInstrument("Source-Drain Channel", SMU::class) { sourceDrain = it }
-    val fpConfig = addInstrument("Four-Point Probe Channel", SMU::class) { fourProbe = it }
-
-    override fun checkForErrors(): List<String> {
-
-        val errors = ArrayList<String>()
-
-        /* Only the source-drain channel is required for the measurement
-           The four-probe channel is optional */
-        if (sourceDrain == null) {
-            errors += "Source-Drain Channel is not configured"
-        }
-
-        return errors
-
-    }
-
-    override fun run(results: ResultTable) {
-
-        /* We know sourceDrain is not null, so we can tell Kotlin this
-           by using the !! assertion like so: */
-        val sourceDrain = sourceDrain!!
-
-        sourceDrain.turnOn()
-
-        /* Because fourProbe is optional, it may be null.
-           By putting a "?" before the dot we are telling
-           kotlin to only do this if fourProbe is not null */
-        fourProbe?.turnOn()
-
-        /* If a method call is supposed to return a value,
-           then in the event of fourProbe being null, the "?"
-           will instead cause it to return null. We can use the "?:"
-           operator to specify what value we'd like instead
-           of null. In this case we've chosen NaN (not a number) */
-        val voltage = fourProbe?.voltage ?: Double.NaN
-
-    }
-
-}
-```
-
-## Example: Two Wire Conductivity
-
-Let's return to our example of `TWConductivity`, using everything we've covered to write a full `FMeasurement` class:
+## Completed Example
 
 ```kotlin
-class TWConductivity : FMeasurement("Two Wire Conductivity", "TWCond", "TWC") {
+package org.oefet.fetch.measurement
 
-    var ground:      SMU?    = null
-    var sourceDrain: SMU?    = null
-    var sourceGate:  SMU?    = null
-    var thermometer: TMeter? = null
+import jisa.Util
+import jisa.devices.interfaces.ISource
+import jisa.devices.interfaces.TMeter
+import jisa.devices.interfaces.VMeter
+import jisa.enums.AMode
+import jisa.experiment.Col
+import jisa.experiment.ResultTable
+import jisa.gui.Plot
+import jisa.maths.Range
+import org.oefet.fetch.gui.elements.FetChPlot
+import org.oefet.fetch.quantities.Quantity
+import org.oefet.fetch.results.ResultFile
 
-    val groundConfig      = addInstrument("Ground Channel (for SPAs)", SMU::class)       { ground      = it }
-    val sourceDrainConfig = addInstrument("Source-Drain Channel (required)", SMU::class) { sourceDrain = it }
-    val sourceGateConfig  = addInstrument("Source-Gate Channel (optional)", SMU::class)  { sourceGate  = it }
-    val thermometerConfig = addInstrument("Thermometer (optional)", TMeter::class)       { thermometer = it }
+class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
 
-    val delayTime           = IntegerParameter("Basic", "Delay Time", "ms", 500)
-    val repeatCount         = IntegerParameter("Basic", "Repeat Count", null, 10)
-    val repeatDelay         = IntegerParameter("Basic", "Repeat Delay", "ms", 0)
-    val sourceDrainVoltages = RangeParameter("Source-Drain", "Voltage", "V", 0.0, 60.0, 61)
-    val sourceGateVoltage   = DoubleParameter("Source-Gate", "Voltage", "V", 0.0)
-    val useSourceGate       = BooleanParameter("Source-Gate", "Use Gate?", null, false)
+    // Instrument configs
+    val currentSource by requiredConfig("Current Source", ISource::class)
+    val voltMeter     by requiredConfig("Voltmeter", VMeter::class)
+    val thermometer   by optionalConfig("Thermometer", TMeter::class)
 
-    override fun checkForErrors(): List<String> {
-
-        val errors = ArrayList<String>()
-
-        // Source-Drain is always required
-        if (sourceDrain == null) {
-            errors += "Source-Drain Channel is not configured"
-        }
-
-        // Source-Gate is only required if we're using a gate voltage
-        if (useSourceGate.value && sourceGate == null) {
-            errors += "Source-Gate Channel is not configured"
-        }
-
-        return errors
-
-    }
+    // Input parameters
+    val delay    by input("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
+    val notes    by input("Basic", "Notes", "")
+    val repeats  by input("Averaging", "Repeat Count", 10)
+    val average  by input("Averaging", "Use Averaging", true)
+    val currents by input("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6))
 
     override fun getColumns(): Array<Col> {
 
         return arrayOf(
-            Col("SD Voltage", "V"),
-            Col("SD Current", "A"),
-            Col("SD Current Error", "A"),
-            Col("SG Voltage", "V"),
-            Col("SG Current", "A"),
+            Col("Injected Current", "A"),
+            Col("Measured Voltage", "V"),
             Col("Temperature", "K")
         )
 
@@ -417,100 +562,56 @@ class TWConductivity : FMeasurement("Two Wire Conductivity", "TWCond", "TWC") {
 
     override fun run(results: ResultTable) {
 
-        // Get user-configured parameter values
-        val sdVoltages = sourceDrainVoltages.value
-        val sgVoltage  = sourceGateVoltage.value
-        val useGate    = useSourceGate.value
-        val delay      = delayTime.value
-        val repeat     = repeatCount.value
-        val repDelay   = repeatDelay.value
+        // Make sure current source is safe
+        currentSource.current = 0.0
 
-        // Source-Drain cannot be null
-        val sourceDrain = sourceDrain!!
+        // If the user ticked the box, then tell the voltmeter to use averaging
+        if (average) {
+            voltMeter.averageMode  = AMode.MEAN_REPEAT
+            voltMeter.averageCount = repeats
+        } else {
+            voltMeter.averageMode  = AMode.NONE
+        }
 
-        // If we're not using gate, then just make it null
-        val sourceGate  = if (useGate) sourceGate else null
+        // Make sure they're both on
+        currentSource.turnOn()
+        voltMeter.turnOn()
 
-        // Turn everything off while we set them up - just in case
-        sourceDrain.turnOff()
-        ground?.turnOff()
-        sourceGate?.turnOff()
+        for (current in currents) {
 
-        // Apply optional voltages if configured
-        ground?.voltage     = 0.0
-        sourceGate?.voltage = sgVoltage
-
-        // Set up first voltage value
-        sourceDrain.voltage = sdVoltages.first()
-
-        // Turn everything back on
-        ground?.turnOn()
-        sourceGate?.turnOn()
-        sourceDrain.turnOn()
-
-        for (voltage in sdVoltages) {
-
-            sourceDrain.voltage = voltage
+            // Source the value of current and wait delay time
+            currentSource.current = current
             sleep(delay)
 
-            // Take repeat measurements of current, with given delay in-between repeats
-            val current = Repeat.run(repeat, repDelay) { sourceDrain.current }
-
+            // Measure and record all values
             results.addData(
-                voltage,                               // Source-Drain Voltage
-                current.mean,                          // Mean of repeat current measurements
-                current.standardDeviation,             // Estimate error from std deviation
-                sourceGate?.voltage ?: Double.NaN,     // SG Voltage, NaN if no gate
-                sourceGate?.current ?: Double.NaN,     // SG Current, NaN if no gate
-                thermometer?.temperature ?: Double.NaN // Temperature, NaN if no thermometer
+                currentSource.current,
+                voltMeter.voltage,
+                thermometer?.temperature ?: Double.NaN
             )
 
         }
 
     }
 
-    override fun onInterrupt() {
-        // Nothing to do here
-    }
-
-    override fun onError() {
-        // Nothing to do here
-    }
-
     override fun onFinish() {
+        Util.runRegardless { currentSource.turnOff() }
+        Util.runRegardless { voltMeter.turnOff() }
+    }
 
-        // runRegardless will run the code it's given and ignore any exceptions it might throw
-        // this is important here, as we don't want one of these failing to stop it from
-        // trying to run the rest of them
-        runRegardless { sourceDrain?.turnOff() }
-        runRegardless { ground?.turnOff() }
-        runRegardless { sourceGate?.turnOff() }
+    override fun createPlot(data: ResultTable): FetChPlot {
+
+        val plot = FetChPlot("Two Wire Conductivity")
+
+        plot.createSeries().watch(data, 0, 1)
+
+        return plot
 
     }
 
 }
 ```
 
-## Registering Measurement Class with FetCh
+And here it is in-use:
 
-To tell FetCh about your measurement class, so that it gets added to the relevant menus etc, you will need to edit the `Measurements` class. Specifically, you will need to add an entry to `types` list:
-
-```kotlin
-    val types = listOf(
-        Config(::Output,        ::OutputResult,   ::OutputPlot),
-        Config(::Transfer,      ::TransferResult, ::TransferPlot),
-        Config(::VSync,         ::TransferResult, ::SyncPlot),
-        Config(::Conductivity,  ::CondResult,     ::FPPPlot),
-        Config(::ACHall,        ::ACHallResult,   ::ACHallPlot),
-        Config(::DCHall,        ::DCHallResult,   ::DCHallPlot),
-        Config(::TVMeasurement, ::TVResult,       ::TVPlot),
-        Config(::TVCalibration, ::TVCResult,      ::TVCPlot)
-    )
-```
-You will need to add it in this format:
-
-```kotlin
-Config(::MyMeasurement, ::MyResult, ::MyPlot)
-```
-
-where `MyMeasurement` is the name of your new measurement class, `MyResult` is the name of the class that will deal with and process the raw data from measurements of this type and `MyPlot` is the `Plot` class that should be used to graphically display measurements of this type.
+<p align="center"><img src="https://i.imgur.com/hjQ3c0b.gif"/></p>
