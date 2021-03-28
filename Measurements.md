@@ -177,8 +177,8 @@ val gateVoltage by input("Basic", "Gate Voltage [V]", 0.0)
 val gate by optionalConfig("Gate Voltage Source", VSource::class) unless { gateVoltage != 0.0 }
 ```
 
-This should basically read as "the source-gate voltage source is optional unless
-the gate voltage is not zero". Therefore, if the user were to enter a non-zero
+This should basically read as "*acquire the gate voltage source optionally unless the
+gate voltage to be applied is non-zero*". Therefore, if the user were to enter a non-zero
 gate voltage but not configure the gate voltage source, the measurement would
 throw an error saying so.
 
