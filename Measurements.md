@@ -194,7 +194,7 @@ class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWCond
     val thermometer   by optionalConfig("Thermometer", TMeter::class)
 
     // User input parameters that we added in the previous section
-    val delay    by input("Basic", "Delay Time [s]", 0.5) { (it * 1e3).toInt() }
+    val delay    by input("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
     val notes    by input("Basic", "Notes", "")
     val repeats  by input("Averaging", "Repeat Count", 10)
     val average  by input("Averaging", "Use Averaging", true)
