@@ -376,7 +376,7 @@ override fun run(results: ResultTable) {
     currentSource.current = 0.0
 
     // If the user ticked the box, then tell the voltmeter to use averaging
-    if (averaging) {
+    if (average) {
         voltMeter.averageMode  = AMode.MEAN_REPEAT
         voltMeter.averageCount = repeats
     } else {
@@ -396,7 +396,7 @@ override fun run(results: ResultTable) {
         // Measure and record all values
         results.addData(
             currentSource.current,
-            voltmeter.voltage,
+            voltMeter.voltage,
             thermometer?.temperature ?: Double.NaN
         )
 
