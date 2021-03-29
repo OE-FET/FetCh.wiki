@@ -118,7 +118,7 @@ However, sometimes we don't want to use exactly the same value as entered by the
 user. For example, our delay time is to be input by user in seconds, but to make
 the program pause we need to tell it how long in integer milliseconds.
 Therefore, we can additionally define a mapping to convert the value into ms, by
-using the `map` function like so:
+using `map` like so:
 
 ```kotlin
 val delay by input("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
@@ -165,7 +165,7 @@ by `JISA`. Here's a list of the most common:
 - `EMController` - Electromagnet Controller/Power Supply
 
 You can also specify a condition under which an optional instrument will become
-required. This is done by using the `unless` function. For instance, let's say
+required. This is done by using `requiredIf`. For instance, let's say
 that for our `TWConductivity` measurement, we want the user to be able to
 optionally apply a gate voltage to their device while it's being measured. In
 such a case, we would need a voltage source (`VSource`) to apply this voltage,
@@ -174,13 +174,13 @@ but only if the user has chosen a non-zero gate voltage. Therefore we would writ
 ```kotlin
 val gateVoltage by input("Basic", "Gate Voltage [V]", 0.0)
 
-val gate by optionalConfig("Gate Voltage Source", VSource::class) unless { gateVoltage != 0.0 }
+val gate by optionalConfig("Gate Voltage Source", VSource::class) requiredIf { gateVoltage != 0.0 }
 ```
 
-This should basically read as "*acquire the gate voltage source optionally unless the
-gate voltage to be applied is non-zero*". Therefore, if the user were to enter a non-zero
-gate voltage but not configure the gate voltage source, the measurement would
-throw an error saying so.
+This should basically read as "*acquire gate by optionally asking the user to
+configure it but require it if the gate voltage is non-zero*". Therefore, if the
+user were to enter a non-zero gate voltage but not configure the gate voltage
+source, the measurement would throw an error saying so.
 
 Taking our example of `TWConductivity`, we want a current source (`ISource`) and a
 voltmeter (`VMeter`) which are both required and an optional thermometer
@@ -442,14 +442,14 @@ override fun onFinish() {
 }
 ```
 
-We can make this even safer, by wrapping each inside a `Util.runRegardless` call
+We can make this even safer, by wrapping each inside a `runRegardless` call
 so that if, say, `currentSource.turnOff()`, fails and throws an exception it
 will ignore it and still continue with turning off the voltmeter at least:
 
 ```kotlin
 override fun onFinish() {
-    Util.runRegardless { currentSource.turnOff() }
-    Util.runRegardless { voltMeter.turnOff() }
+    runRegardless { currentSource.turnOff() }
+    runRegardless { voltMeter.turnOff() }
 }
 ```
 
@@ -594,8 +594,8 @@ class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWCond
     }
 
     override fun onFinish() {
-        Util.runRegardless { currentSource.turnOff() }
-        Util.runRegardless { voltMeter.turnOff() }
+        runRegardless { currentSource.turnOff() }
+        runRegardless { voltMeter.turnOff() }
     }
 
     override fun createPlot(data: ResultTable): FetChPlot {
