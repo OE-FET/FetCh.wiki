@@ -1,6 +1,6 @@
 # Measurement Classes
 
-Measurement routines in FetCh are defined by `FMeasurement` (i.e. "FetCh
+Measurement routines in FetCh are defined by `FetChMeasurement` (i.e. "FetCh
 Measurement") classes. These follow a specific format that allows FetCh to
 interface with them - automatically generating the necessary graphical user
 interfaces (i.e. text boxes, buttons etc) needed to facilitate their use by the
@@ -21,17 +21,17 @@ In total, we need to do five things:
 
 ## 1. Giving it a name
 
-The first thing to do is to define your class. Create a new Kotlin class and make it extends `FMeasurement` like so:
+The first thing to do is to define your class. Create a new Kotlin class and make it extends `FetChMeasurement` like so:
 
 ```kotlin
-class MyMeasurement : FMeasurement(name, fileName, tag) {
+class MyMeasurement : FetChMeasurement(name, fileName, tag) {
 
 }
 ```
 
 If you are unfamiliar with Kotlin's syntax, this essentially means: *define a new
-class called "MyMeasurement" that extends from the FMeasurement class*. As we
-can see `FMeasurement` needs to be provided with three parameters: `name`,
+class called "MyMeasurement" that extends from the FetChMeasurement class*. As we
+can see `FetChMeasurement` needs to be provided with three parameters: `name`,
 `fileName` and `tag`. Quite simply, `name` is just what you want the
 human-readable name of the measurement type to be - this is the text that FetCh
 will use when referring to this type of measurement to the user. The second
@@ -43,7 +43,7 @@ that FetCh can later recognise them as such when loading them back in later.
 For instance, if we wanted to write a two-wire conductivity measurement:
 
 ```kotlin
-class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
 
 }
 ```
@@ -74,7 +74,7 @@ FetCh to fill-in for us when it asks the user what they want it to be. We do
 this by using the `by` keyword and calling `input(...)` like so:
 
 ```kotlin
-class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
 
     val parameter by input("Section", "Name", defaultValue)
 
@@ -93,7 +93,7 @@ as the `defaultValue`. Let's say that we want to ask the user for:
 Then we would write:
 
 ```kotlin
-class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
 
     val delay    by input("Basic", "Delay Time [s]", 0.5)
     val notes    by input("Basic", "Notes", "")
@@ -187,7 +187,7 @@ voltmeter (`VMeter`) which are both required and an optional thermometer
 (`TMeter`) to measure temperature if present. Therefore we would add:
 
 ```kotlin
-class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
 
     val currentSource by requiredConfig("Current Source", ISource::class)
     val voltMeter     by requiredConfig("Voltmeter", VMeter::class)
@@ -225,7 +225,7 @@ We now have our class, name/tag, input parameters and instrument configurations
 all defined:
 
 ```kotlin
-class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
 
     // Instrument configs
     val currentSource by requiredConfig("Current Source", ISource::class)
@@ -242,7 +242,7 @@ class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWCond
 }
 ```
 
-However, deriving a class from `FMeasurement` requires us to implement a certain number
+However, deriving a class from `FetChMeasurement` requires us to implement a certain number
 of methods in the class. The first of these is `getColumns()` which is used to
 define what structure the `ResultTable` that will hold the results of this
 measurement will have. This is done by `getColumns()` returning an array of
@@ -263,7 +263,7 @@ In our example, we want to record:
 Therefore we would add the following `getColumns()` method to our class:
 
 ```kotlin
-class TWConductivity : FMeasurement(...) {
+class TWConductivity : FetChMeasurement(...) {
 
     ...
     
@@ -287,7 +287,7 @@ measurement itself. This is done by implementing two methods in our class:
 `run(results: ResultTable)` and `onFinish()`:
 
 ```kotlin
-class TWConductivity : FMeasurement(...) {
+class TWConductivity : FetChMeasurement(...) {
 
     ...
     
@@ -409,7 +409,7 @@ Note that we do not turn off the `currentSource` and `voltMeter` instruments
 here. This is because we are saving that for the `onFinish()` method.
 
 Notice that we use the method `sleep()` to cause the measurement to pause for
-the configured delay time. This method is provided by `FMeasurement` and it is
+the configured delay time. This method is provided by `FetChMeasurement` and it is
 important that you use only this method for such pauses as it ties into FetCh's
 method of being able to stop a measurement early when the user presses the
 "Stop" button.
@@ -471,7 +471,7 @@ we must `override` the `createPlot()` method, returning a `FetChPlot` object, in
 our class:
 
 ```kotlin
-class TWConductivity : FMeasurement(...) {
+class TWConductivity : FetChMeasurement(...) {
 
     ...
     
@@ -535,7 +535,7 @@ import org.oefet.fetch.gui.elements.FetChPlot
 import org.oefet.fetch.quantities.Quantity
 import org.oefet.fetch.results.ResultFile
 
-class TWConductivity : FMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
 
     // Instrument configs
     val currentSource by requiredConfig("Current Source", ISource::class)
