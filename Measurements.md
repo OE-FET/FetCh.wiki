@@ -1,10 +1,9 @@
 # Measurement Classes
 
-Measurement routines in FetCh are defined by `FetChMeasurement` (i.e. "FetCh
-Measurement") classes. These follow a specific format that allows FetCh to
-interface with them - automatically generating the necessary graphical user
-interfaces (i.e. text boxes, buttons etc) needed to facilitate their use by the
-user.
+Measurement routines in FetCh are defined by `FetChMeasurement` classes.
+These follow a specific format that allows FetCh to interface with them - 
+automatically generating the necessary graphical user interfaces (i.e. text boxes, 
+buttons etc) needed to facilitate their use by the user.
 
 This means that the measurements themselves are completely decoupled from the
 user interface code so that you don't need to know a thing about how the GUI in
