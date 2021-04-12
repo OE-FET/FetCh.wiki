@@ -68,9 +68,10 @@ for. For instance, if we continue with our two-wire conductivity example, we
 would want FetCh to ask the user for what values of current to sweep over.
 
 This done by using a feature of Kotlin called "variable delegation". Essentially
-what we will do is define a variable for each parameter and "delegate" it to
-FetCh to fill-in for us when it asks the user what they want it to be. We do
-this by using the `by` keyword and calling `input(...)` like so:
+what we will do is declare a variable for each parameter but then instead of
+assigning it a value, we "delegate" it to FetCh to fill-in for us when it asks 
+the user what they want it to be. We do this by using the `by` keyword and 
+calling `input(...)` like so:
 
 ```kotlin
 class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
@@ -123,8 +124,9 @@ using `map` like so:
 val delay by input("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
 ```
 
-This way, when we access `delay` in our code, it will contain an integer values
-equal to the number of milliseconds we need to pause for.
+This way, when we access `delay` in our code, it will contain an integer value
+equal to the number of milliseconds we need to pause for - calculated from the
+value, in seconds, that the user entered.
 
 ## 3. Defining required instruments
 
