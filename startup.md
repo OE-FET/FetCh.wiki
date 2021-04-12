@@ -44,6 +44,7 @@ The most common reasons for connections failing are:
 - Dangling connections - fixed by restarting the instrument
 - Loose connections - fixed by making sure any connecting wires are secured
 - Instrument off - fixed by turning the instrument on
+- Instrument made by Oxford Instruments - no known fix
 
 <hr/>
 <table align="center">
