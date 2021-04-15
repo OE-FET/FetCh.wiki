@@ -1,3 +1,2 @@
-[Quick Usage Guide](./introduction)
-
-[Creating New Measurements](./Measurements)
+- [Quick Usage Guide](./introduction)
+- [Creating New Measurements](./Measurements)
