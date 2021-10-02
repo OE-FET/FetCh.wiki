@@ -71,12 +71,12 @@ This done by using a feature of Kotlin called "variable delegation". Essentially
 what we will do is declare a variable for each parameter but then instead of
 assigning it a value, we "delegate" it to FetCh to fill-in for us when it asks 
 the user what they want it to be. We do this by using the `by` keyword and 
-calling `input(...)` like so:
+calling `userInput(...)` like so:
 
 ```kotlin
 class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
 
-    val parameter by input("Section", "Name", defaultValue)
+    val parameter by userInput("Section", "Name", defaultValue)
 
 }
 ```
@@ -95,11 +95,11 @@ Then we would write:
 ```kotlin
 class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
 
-    val delay    by input("Basic", "Delay Time [s]", 0.5)
-    val notes    by input("Basic", "Notes", "")
-    val repeats  by input("Averaging", "Repeat Count", 10)
-    val average  by input("Averaging", "Use Averaging", true)
-    val currents by input("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6)) 
+    val delay    by userInput("Basic", "Delay Time [s]", 0.5)
+    val notes    by userInput("Basic", "Notes", "")
+    val repeats  by userInput("Averaging", "Repeat Count", 10)
+    val average  by userInput("Averaging", "Use Averaging", true)
+    val currents by userInput("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6)) 
 
 }
 ```
@@ -121,7 +121,7 @@ Therefore, we can additionally define a mapping to convert the value into ms, by
 using `map` like so:
 
 ```kotlin
-val delay by input("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
+val delay by userInput("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
 ```
 
 This way, when we access `delay` in our code, it will contain an integer value
@@ -134,17 +134,17 @@ Similar to how FetCh asks the user to input required parameters for the
 measurement, it can also ask the user to select which instruments/channels they
 would like to be used for specific purposes - allowing for said instruments to
 be configured in the process. Much like with parameters, this is done by
-delegation. However, this time there's two options: `requiredConfig` and
-`optionalConfig`:
+delegation. However, this time there's two options: `requiredInstrument` and
+`optionalInstrument`:
 
 ```kotlin
-val requiredInstrument by requiredConfig("Name 1", Type::class)
-val optionalInstrument by optionalConfig("Name 2", Type::class)
+val requiredInstrument by requiredInstrument("Name 1", Type::class)
+val optionalInstrument by optionalInstrument("Name 2", Type::class)
 ```
 The difference between the two is that an instrument delegated by use of
-`requiredConfig` requires the user to select a connected device to be that
+`requiredInstrument` requires the user to select a connected device to be that
 instrument - causing the measurement to give an error if not - whereas the
-`optionalConfig` can be left as "None" or disconnected. As an example, you may
+`optionalInstrument` can be left as "None" or disconnected. As an example, you may
 want the user to be able to optionally configure a thermometer to record
 temperature throughout a measurement or to just be ignored if they don't.
 
@@ -173,9 +173,9 @@ such a case, we would need a voltage source (`VSource`) to apply this voltage,
 but only if the user has chosen a non-zero gate voltage. Therefore we would write:
 
 ```kotlin
-val gateVoltage by input("Basic", "Gate Voltage [V]", 0.0)
+val gateVoltage by userInput("Basic", "Gate Voltage [V]", 0.0)
 
-val gate by optionalConfig("Gate Voltage Source", VSource::class) requiredIf { gateVoltage != 0.0 }
+val gate by optionalInstrument("Gate Voltage Source", VSource::class) requiredIf { gateVoltage != 0.0 }
 ```
 
 This should basically read as "*acquire gate by optionally asking the user to
@@ -190,16 +190,16 @@ voltmeter (`VMeter`) which are both required and an optional thermometer
 ```kotlin
 class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
 
-    val currentSource by requiredConfig("Current Source", ISource::class)
-    val voltMeter     by requiredConfig("Voltmeter", VMeter::class)
-    val thermometer   by optionalConfig("Thermometer", TMeter::class)
+    val currentSource by requiredInstrument("Current Source", ISource::class)
+    val voltMeter     by requiredInstrument("Voltmeter", VMeter::class)
+    val thermometer   by optionalInstrument("Thermometer", TMeter::class)
 
     // User input parameters that we added in the previous section
-    val delay    by input("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
-    val notes    by input("Basic", "Notes", "")
-    val repeats  by input("Averaging", "Repeat Count", 10)
-    val average  by input("Averaging", "Use Averaging", true)
-    val currents by input("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6)) 
+    val delay    by userInput("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
+    val notes    by userInput("Basic", "Notes", "")
+    val repeats  by userInput("Averaging", "Repeat Count", 10)
+    val average  by userInput("Averaging", "Use Averaging", true)
+    val currents by userInput("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6)) 
 
 }
 ```
@@ -229,16 +229,16 @@ all defined:
 class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
 
     // Instrument configs
-    val currentSource by requiredConfig("Current Source", ISource::class)
-    val voltMeter     by requiredConfig("Voltmeter", VMeter::class)
-    val thermometer   by optionalConfig("Thermometer", TMeter::class)
+    val currentSource by requiredInstrument("Current Source", ISource::class)
+    val voltMeter     by requiredInstrument("Voltmeter", VMeter::class)
+    val thermometer   by optionalInstrument("Thermometer", TMeter::class)
 
     // Input parameters
-    val delay    by input("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
-    val notes    by input("Basic", "Notes", "")
-    val repeats  by input("Averaging", "Repeat Count", 10)
-    val average  by input("Averaging", "Use Averaging", true)
-    val currents by input("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6))
+    val delay    by userInput("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
+    val notes    by userInput("Basic", "Notes", "")
+    val repeats  by userInput("Averaging", "Repeat Count", 10)
+    val average  by userInput("Averaging", "Use Averaging", true)
+    val currents by userInput("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6))
     
 }
 ```
@@ -539,16 +539,16 @@ import org.oefet.fetch.results.ResultFile
 class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
 
     // Instrument configs
-    val currentSource by requiredConfig("Current Source", ISource::class)
-    val voltMeter     by requiredConfig("Voltmeter", VMeter::class)
-    val thermometer   by optionalConfig("Thermometer", TMeter::class)
+    val currentSource by requiredInstrument("Current Source", ISource::class)
+    val voltMeter     by requiredInstrument("Voltmeter", VMeter::class)
+    val thermometer   by optionalInstrument("Thermometer", TMeter::class)
 
     // Input parameters
-    val delay    by input("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
-    val notes    by input("Basic", "Notes", "")
-    val repeats  by input("Averaging", "Repeat Count", 10)
-    val average  by input("Averaging", "Use Averaging", true)
-    val currents by input("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6))
+    val delay    by userInput("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
+    val notes    by userInput("Basic", "Notes", "")
+    val repeats  by userInput("Averaging", "Repeat Count", 10)
+    val average  by userInput("Averaging", "Use Averaging", true)
+    val currents by userInput("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6))
 
     override fun getColumns(): Array<Col> {
 
