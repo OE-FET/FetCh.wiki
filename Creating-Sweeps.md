@@ -312,6 +312,20 @@ override fun formatValue(value: Position): String {
 }
 ```
 
+## Final Actions (End-of-Sweep Actions)
+
+If you want a sweep to always perform certain actions when it ends, whether it ended successfully, was interrupted, or there was an error, then you can define these as "final" actions. To do this, make your sweep class override the `generateFinalActions()` method like so:
+
+```kotlin
+override fun generateFinalActions(): List<Action<*>> {
+
+    return listOf(action1, action2, etc...)
+
+}
+```
+
+Any actions returned in the list from this method will be displayed in a separated "End-of-Sweep Actions" list when displayed in the queue.
+
 ## Completed example
 
 Our sweep is now completely defined and is ready to use.
