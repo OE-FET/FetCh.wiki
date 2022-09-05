@@ -397,10 +397,10 @@ override fun run(results: ResultTable) {
         sleep(delay)
 
         // Measure and record all values
-        results.addData(
-            currentSource.current,
-            voltMeter.voltage,
-            thermometer?.temperature ?: Double.NaN
+        results.mapRow(
+            CURR to currentSource.current,
+            VOLT to voltMeter.voltage,
+            TEMP to (thermometer?.temperature ?: Double.NaN)
         )
 
     }
@@ -591,10 +591,10 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
             sleep(delay)
 
             // Measure and record all values
-            results.addData(
-                currentSource.current,
-                voltMeter.voltage,
-                thermometer?.temperature ?: Double.NaN
+            results.mapRow(
+                CURR to currentSource.current,
+                VOLT to voltMeter.voltage,
+                TEMP to (thermometer?.temperature ?: Double.NaN)
             )
 
         }
