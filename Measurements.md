@@ -261,14 +261,14 @@ In our example, we want to record:
 - Measured voltage
 - Temperature (or NaN if no thermometer present)
 
-Therefore we would add the following `getColumns()` method to our class:
+Therefore we would define the columns as static properties (in Kotlin this is done by defining them inside a "companion object") and add the following `getColumns()` method to return them in order to our class:
 
 ```kotlin
 class TWConductivity : FetChMeasurement(...) {
 
     ...
 
-    compainion object {
+    companion object {
         val CURR = DoubleColumn("Injected Current", "A")
         val VOLT = DoubleColumn("Measured Voltage", "V")
         val TEMP = DoubleColumn("Temperature", "K")
@@ -555,7 +555,7 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
     val average  by userInput("Averaging", "Use Averaging", true)
     val currents by userInput("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6))
 
-    compainion object {
+    companion object {
         val CURR = DoubleColumn("Injected Current", "A")
         val VOLT = DoubleColumn("Measured Voltage", "V")
         val TEMP = DoubleColumn("Temperature", "K")
