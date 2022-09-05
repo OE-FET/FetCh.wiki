@@ -250,7 +250,7 @@ measurement will have. This is done by `getColumns()` returning an array of
 `Col` objects:
 
 ```kotlin
-override fun getColumns(): Array<Col> {
+override fun getColumns(): Array<Column<*>> {
     ...
 }
 ```
@@ -268,12 +268,12 @@ class TWConductivity : FetChMeasurement(...) {
 
     ...
     
-    override fun getColumns(): Array<Col> {
+    override fun getColumns(): Array<Column<*>> {
 
         return arrayOf(
-            Col("Injected Current", "A"),
-            Col("Measured Voltage", "V"),
-            Col("Temperature", "K")
+            DoubleColumn("Injected Current", "A"),
+            DoubleColumn("Measured Voltage", "V"),
+            DoubleColumn("Temperature", "K")
         )
 
     }
@@ -550,12 +550,12 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
     val average  by userInput("Averaging", "Use Averaging", true)
     val currents by userInput("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6))
 
-    override fun getColumns(): Array<Col> {
+    override fun getColumns(): Array<Column<*>> {
 
         return arrayOf(
-            Col("Injected Current", "A"),
-            Col("Measured Voltage", "V"),
-            Col("Temperature", "K")
+            DoubleColumn("Injected Current", "A"),
+            DoubleColumn("Measured Voltage", "V"),
+            DoubleColumn("Temperature", "K")
         )
 
     }
