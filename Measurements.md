@@ -464,26 +464,26 @@ the plot of your measurement FetCh creates is liable to be rather poor.
 Additionally, if you want FetCh to be able to perform any sort of analysis on
 your results, you will need to define how it should do that too.
 
-### 6.1 Defining plots
+### 6.1 Defining plots or other displays
 
-Unless we tell FetCh how to plot data from this measurement it will just plot
+Unless we tell FetCh how to display your measurement data, will just plot
 every column of the measurement `ResultTable` against its first. To define this,
-we must `override` the `createPlot()` method, returning a `FetChPlot` object, in
-our class:
+we must `override` the `createDisplay(...)` method, returning a GUI `Element` object. In
+our case, we want a plot so we will return a `FetChPlot` object like so:
 
 ```kotlin
 class TWConductivity : FetChMeasurement(...) {
 
     ...
     
-    override fun createPlot(results: ResultTable): FetChPlot {
+    override fun createDisplay(results: ResultTable): FetChPlot {
 
     }
     
 }
 ```
 
-`FetChPlot` objects are just standard jisa `Plot` objects, but with the standard
+`FetChPlot` objects are just standard JISA `Plot` objects, but with the standard
 FetCh toolbar buttons added and mouse interactivity enabled by default etc. In
 this method we then just need to create whatever plot we want of the data in the
 `data` argument and return it.
@@ -510,6 +510,9 @@ Now, when the measurement is running and when looking at the measurement in the
 "Results" page, the plot will look like this:
 
 <p align="center"><img src="https://i.imgur.com/TQT7Fbf.png"/></p>
+
+You can make your measurement return any other type GUI `Element` object if a plot
+is not what you are after. However, in most cases it will probably be a plot.
 
 ### 6.2 Defining result analysis
 
