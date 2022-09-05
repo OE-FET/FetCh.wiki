@@ -261,7 +261,7 @@ In our example, we want to record:
 - Measured voltage
 - Temperature (or NaN if no thermometer present)
 
-Therefore we would define the columns as static properties (in Kotlin this is done by defining them inside a "companion object") and add the following `getColumns()` method to return them in order to our class:
+Therefore we would define the columns as static properties (in Kotlin this is done by defining them inside a "companion object") and add the following `getColumns()` method to our class, to return them in order:
 
 ```kotlin
 class TWConductivity : FetChMeasurement(...) {
