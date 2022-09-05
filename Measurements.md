@@ -9,7 +9,7 @@ This means that the measurements themselves are completely decoupled from the
 user interface code so that you don't need to know a thing about how the GUI in
 FetCh works to introduce a new measurement type.
 
-In total, we need to do five things:
+In total, we need to do six things:
 
 1. Give the measurement a name and unique identifier
 2. Define what parameters we need to ask the user for before running
