@@ -267,14 +267,16 @@ Therefore we would add the following `getColumns()` method to our class:
 class TWConductivity : FetChMeasurement(...) {
 
     ...
+
+    compainion object {
+        val CURR = DoubleColumn("Injected Current", "A")
+        val VOLT = DoubleColumn("Measured Voltage", "V")
+        val TEMP = DoubleColumn("Temperature", "K")
+    }
     
     override fun getColumns(): Array<Column<*>> {
 
-        return arrayOf(
-            DoubleColumn("Injected Current", "A"),
-            DoubleColumn("Measured Voltage", "V"),
-            DoubleColumn("Temperature", "K")
-        )
+        return arrayOf(CURR, VOLT, TEMP)
 
     }
     
@@ -491,15 +493,15 @@ this method we then just need to create whatever plot we want of the data in the
 > *If you are unfamiliar with jisa `Plot` objects then you can read-up about
 > them on their [JISA Wiki Page](https://github.com/OE-FET/JISA/wiki/Plots).*
 
-In our example, we want to plot "Injected Current" (column 0) on the x-axis and
-"Measured Voltage" (column 1) on the y-axis. Therefore we would write:
+In our example, we want to plot "Injected Current" (`CURR`) on the x-axis and
+"Measured Voltage" (`VOLT`) on the y-axis. Therefore we would write:
 
 ```kotlin
 override fun createPlot(data: ResultTable): FetChPlot {
 
     val plot = FetChPlot("Two Wire Conductivity")
 
-    plot.createSeries().watch(data, 0, 1)
+    plot.createSeries().watch(data, CURR, VOLT)
 
     return plot
 
@@ -553,13 +555,15 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
     val average  by userInput("Averaging", "Use Averaging", true)
     val currents by userInput("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6))
 
+    compainion object {
+        val CURR = DoubleColumn("Injected Current", "A")
+        val VOLT = DoubleColumn("Measured Voltage", "V")
+        val TEMP = DoubleColumn("Temperature", "K")
+    }
+
     override fun getColumns(): Array<Column<*>> {
 
-        return arrayOf(
-            DoubleColumn("Injected Current", "A"),
-            DoubleColumn("Measured Voltage", "V"),
-            DoubleColumn("Temperature", "K")
-        )
+        return arrayOf(CURR, VOLT, TEMP)
 
     }
 
@@ -602,11 +606,11 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
         runRegardless { voltMeter.turnOff() }
     }
 
-    override fun createPlot(data: ResultTable): FetChPlot {
+    override fun createDisplay(data: ResultTable): FetChPlot {
 
         val plot = FetChPlot("Two Wire Conductivity")
 
-        plot.createSeries().watch(data, 0, 1)
+        plot.createSeries().watch(data, CURR, VOLT)
 
         return plot
 
