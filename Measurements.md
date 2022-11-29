@@ -639,12 +639,14 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
     val currents by userInput("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6))
 
     companion object : Columns() {
+
         val CURR = decimalColumn("Injected Current", "A")
         val VOLT = decimalColumn("Measured Voltage", "V")
         val TEMP = decimalColumn("Temperature", "K")
+
     }
 
-    override fun getColumns(): Array<Column<*>> = Companion.getColumns()
+    override fun getColumns() = Companion.getColumns()
 
     override fun run(results: ResultTable) {
 
@@ -681,16 +683,16 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
     }
 
     override fun onFinish() {
+
         runRegardless { currentSource.turnOff() }
         runRegardless { voltMeter.turnOff() }
+
     }
 
     override fun createDisplay(data: ResultTable): FetChPlot {
 
         val plot = FetChPlot("Two Wire Conductivity")
-
         plot.createSeries().watch(data, CURR, VOLT)
-
         return plot
 
     }
