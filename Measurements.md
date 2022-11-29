@@ -71,7 +71,7 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
     }
 
     // Ignore this, just leave it here
-    override fun getColumns(): Array<Column<*>> = Companion.getColumns()
+    override fun getColumns() = Companion.getColumns()
 
     override fun run(results: ResultTable) {
         // Measurement code goes here
@@ -355,6 +355,16 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
 ```
 
 The columns will appear in the results table in the order that they are defined here.
+
+When run, FetCh will interrogate our measurement for the columns it needs to use by calling
+the `getColumns()` method. This is why it is already pre-defined in this template as:
+
+```kotlin
+override fun getColumns() = Companion.getColumns()
+```
+
+i.e. it asks the `companion object` for all columns that have been defined within it. Therefore,
+we just need to leave this function as it is.
 
 ## 5. Writing the measurement code
 
