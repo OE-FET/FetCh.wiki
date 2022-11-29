@@ -208,10 +208,10 @@ val optionalInstrument by optionalInstrument("Name 2", Type::class)
 ```
 The difference between the two is that an instrument delegated by use of
 `requiredInstrument` requires the user to select a connected device to be that
-instrument - causing the measurement to give an error if not - whereas the
+instrument - causing the measurement to give an error if not - whereas an
 `optionalInstrument` can be left as "None" or disconnected. As an example, you may
 want the user to be able to optionally configure a thermometer to record
-temperature throughout a measurement or to just be ignored if they don't.
+temperature throughout a measurement, and simply ignoring it if they don't.
 
 For the `Type` argument, you should choose one of the instrument types provided
 by `JISA`. Here's a list of the most common:
@@ -224,7 +224,7 @@ by `JISA`. Here's a list of the most common:
 - `IVSource` - Voltage and Current Source
 - `SMU` - Source-Measure Unit
 - `TMeter` - Thermometer
-- `TC` - Temperature Controller
+- `TC.Loop` - Temperature Control Loop
 - `LockIn` - Lock-in amplifier
 - `DPLockIn` - Dual-Phase Lock-in amplifier
 - `Spectrometer` - Spectrometer
@@ -249,18 +249,18 @@ user were to enter a non-zero gate voltage but not configure the gate voltage
 source, the measurement would throw an error saying so.
 
 Taking our example of `TWConductivity`, we want a current source (`ISource`) and a
-voltmeter (`VMeter`) which are both required and an optional thermometer
+voltmeter (`VMeter`), which are both required, and an optional thermometer
 (`TMeter`) to measure temperature if present. Therefore we would add:
 
 ```kotlin
-class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity") {
 
     val currentSource by requiredInstrument("Current Source", ISource::class)
     val voltMeter     by requiredInstrument("Voltmeter", VMeter::class)
     val thermometer   by optionalInstrument("Thermometer", TMeter::class)
 
     // User input parameters that we added in the previous section
-    val delay    by userInput("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
+    val delay    by userTimeInput("Basic", "Delay Time", 500)
     val notes    by userInput("Basic", "Notes", "")
     val repeats  by userInput("Averaging", "Repeat Count", 10)
     val average  by userInput("Averaging", "Use Averaging", true)
@@ -291,7 +291,7 @@ We now have our class, name/tag, input parameters and instrument configurations
 all defined:
 
 ```kotlin
-class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity") {
 
     // Instrument configs
     val currentSource by requiredInstrument("Current Source", ISource::class)
@@ -299,7 +299,7 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
     val thermometer   by optionalInstrument("Thermometer", TMeter::class)
 
     // Input parameters
-    val delay    by userInput("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
+    val delay    by userTimeInput("Basic", "Delay Time", 500)
     val notes    by userInput("Basic", "Notes", "")
     val repeats  by userInput("Averaging", "Repeat Count", 10)
     val average  by userInput("Averaging", "Use Averaging", true)
@@ -308,17 +308,29 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
 }
 ```
 
-However, deriving a class from `FetChMeasurement` requires us to implement a certain number
-of methods in the class. The first of these is `getColumns()` which is used to
-define what structure the `ResultTable` that will hold the results of this
-measurement will have. This is done by `getColumns()` returning an array of
-`Col` objects:
+However, we also need to define the structure of the results table this measurement is
+supposed to output. This is done within the `companion object` defined in the template:
 
 ```kotlin
-override fun getColumns(): Array<Column<*>> {
-    ...
+class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity") {
+
+    // ...parameters and instruments from before...
+
+    companion object : Columns() {
+        // Columns go here
+    }
+
 }
 ```
+
+To define columns, you can use one of four methods:
+
+1. `decimalColumn("Name" [, "Units"])`: For columns that will contain decimal numbers (i.e. `Double`)
+2. `integerColumn("Name" [, "Units"])`: For columns that will contain integer numbers (i.e. `Int`)
+3. `booleanColumn("Name" [, "Units"])`: For columns that will contain boolean values (i.e. `true`/`false`)
+4. `textColumn("Name" [, "Units"])`: For columns that will contain text values (i.e. `String`)
+
+where `[...]` indicates optional arguments.
 
 In our example, we want to record:
 
@@ -326,27 +338,23 @@ In our example, we want to record:
 - Measured voltage
 - Temperature (or NaN if no thermometer present)
 
-Therefore we would define the columns as static properties (in Kotlin this is done by defining them inside a "companion object") and add the following `getColumns()` method to our class, to return them in order:
+Therefore we will define them using the above functions as constants in the companion object like so:
 
 ```kotlin
-class TWConductivity : FetChMeasurement(...) {
+class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity") {
 
-    ...
+    companion object : Columns() {
 
-    companion object {
-        val CURR = DoubleColumn("Injected Current", "A")
-        val VOLT = DoubleColumn("Measured Voltage", "V")
-        val TEMP = DoubleColumn("Temperature", "K")
-    }
-    
-    override fun getColumns(): Array<Column<*>> {
-
-        return arrayOf(CURR, VOLT, TEMP)
+        val CURR = decimalColumn("Injected Current", "A")
+        val VOLT = decimalColumn("Measured Voltage", "V")
+        val TEMP = decimalColumn("Temperature", "K")
 
     }
-    
+
 }
 ```
+
+The columns will appear in the results table in the order that they are defined here.
 
 ## 5. Writing the measurement code
 
@@ -534,8 +542,8 @@ your results, you will need to define how it should do that too.
 ### 6.1 Defining plots or other displays
 
 Unless we tell FetCh how to display your measurement data, will just plot
-every column of the measurement `ResultTable` against its first. To define this,
-we must `override` the `createDisplay(...)` method, returning a GUI `Element` object. In
+the second numerical column of the measurement's `ResultTable` against its first. To instead
+define this outselves, we must `override` the `createDisplay(...)` method, returning a GUI `Element` object. In
 our case, we want a plot so we will return a `FetChPlot` object like so:
 
 ```kotlin
@@ -606,7 +614,7 @@ import org.oefet.fetch.gui.elements.FetChPlot
 import org.oefet.fetch.quantities.Quantity
 import org.oefet.fetch.results.ResultFile
 
-class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity") {
 
     // Instrument configs
     val currentSource by requiredInstrument("Current Source", ISource::class)
@@ -614,23 +622,19 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
     val thermometer   by optionalInstrument("Thermometer", TMeter::class)
 
     // Input parameters
-    val delay    by userInput("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() }
+    val delay    by userTimeInput("Basic", "Delay Time [s]", 500)
     val notes    by userInput("Basic", "Notes", "")
     val repeats  by userInput("Averaging", "Repeat Count", 10)
     val average  by userInput("Averaging", "Use Averaging", true)
     val currents by userInput("Source-Drain", "Current [A]", Range.step(-10e-6, +10e-6, 5e-6))
 
-    companion object {
-        val CURR = DoubleColumn("Injected Current", "A")
-        val VOLT = DoubleColumn("Measured Voltage", "V")
-        val TEMP = DoubleColumn("Temperature", "K")
+    companion object : Columns() {
+        val CURR = decimalColumn("Injected Current", "A")
+        val VOLT = decimalColumn("Measured Voltage", "V")
+        val TEMP = decimalColumn("Temperature", "K")
     }
 
-    override fun getColumns(): Array<Column<*>> {
-
-        return arrayOf(CURR, VOLT, TEMP)
-
-    }
+    override fun getColumns(): Array<Column<*>> = Companion.getColumns()
 
     override fun run(results: ResultTable) {
 
@@ -684,6 +688,6 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
 }
 ```
 
-And here it is in-use:
+And here it is in use:
 
 <p align="center"><img src="https://i.imgur.com/hjQ3c0b.gif"/></p>
