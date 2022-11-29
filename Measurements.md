@@ -186,10 +186,10 @@ The value of `choice` will then be an integer representing the option selected (
 Similarly, if you wanted the user to specify a time in milliseconds, you can use the `userTimeInput(...)` method to display to them an input box that allows them to specify time in hours, minutes, seconds, and milliseconds:
 
 ```kotlin
-val time by userTimeInput("Section", "Delay Name", defaultValueInMilliseconds)
+val time by userTimeInput("Section", "Delay Time", 1500) // Default value of 1500 ms chosen
 ```
 
-which, if the default value were set to `1500` milliseconds, would result in:
+which would result in:
 
 <p align="center"><img src="https://i.imgur.com/2AG6EnQ.png"/></p>
 
