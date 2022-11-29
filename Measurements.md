@@ -20,7 +20,7 @@ In total, we need to do six things:
 
 ## 1. Giving it a name
 
-The first thing to do is to define your class. All measurement classes in FetCh are located in the `measurement` package (`org.oefet.fetch.measurement`, or `/src/org/oefet/fetch/measurement` in directory notation).
+The first thing to do is to define your class. All measurement classes in FetCh are located in the `measurement` package (`org.oefet.fetch.measurement`, i.e. in the `./src/org/oefet/fetch/measurement` directory).
 
 In this package you will find a file called `MeasurementTemplate`. Make a copy of it, giving it a new name (in this case we will choose `MyMeasurement`). Alternatively, you can just create a new Kotlin file, and copy the following code into it
 
