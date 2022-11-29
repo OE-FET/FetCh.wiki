@@ -34,7 +34,7 @@ class MyMeasurement : FetChMeasurement("Measurement Name", "FileName") {
     }
 
     // Ignore this, just leave it here
-    override fun getColumns(): Array<Column<*>> = Companion.getColumns()
+    override fun getColumns() = Companion.getColumns()
 
     override fun run(results: ResultTable) {
         // Measurement code goes here
