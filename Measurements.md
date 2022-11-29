@@ -20,38 +20,79 @@ In total, we need to do six things:
 
 ## 1. Giving it a name
 
-The first thing to do is to define your class. Create a new Kotlin class and make it extends `FetChMeasurement` like so:
+The first thing to do is to define your class. All measurement classes in FetCh are located in the `measurement` package (`org.oefet.fetch.measurement`, or `/src/org/oefet/fetch/measurement` in directory notation).
+
+In this package you will find a file called `MeasurementTemplate`. Make a copy of it, giving it a new name (in this case we will choose `MyMeasurement`). Alternatively, you can just create a new Kotlin file, and copy the following code into it
 
 ```kotlin
-class MyMeasurement : FetChMeasurement(name, fileName, tag) {
+package org.oefet.fetch.measurement
+
+class MyMeasurement : FetChMeasurement("Measurement Name", "FileName") {
+
+    companion object : Columns() {
+        // Columns go here
+    }
+
+    // Ignore this, just leave it here
+    override fun getColumns(): Array<Column<*>> = Companion.getColumns()
+
+    override fun run(results: ResultTable) {
+        // Measurement code goes here
+    }
+
+    override fun onFinish() {
+        // Shutdown code goes here
+    }
 
 }
 ```
 
 If you are unfamiliar with Kotlin's syntax, this essentially means: *define a new
-class called "MyMeasurement" that extends from the FetChMeasurement class*. As we
-can see `FetChMeasurement` needs to be provided with three parameters: `name`,
-`fileName` and `tag`. Quite simply, `name` is just what you want the
-human-readable name of the measurement type to be - this is the text that FetCh
-will use when referring to this type of measurement to the user. The second
-parameter, `fileName`, is what you want it to use as the default file name to
-use when saving results from this type of measurement. Finally, `tag`, should be
-a unique label that will be written to files produced by this measurement so
-that FetCh can later recognise them as such when loading them back in later.
+class called "MyMeasurement" that extends from the FetChMeasurement class*.
+
+As we can see from the following line:
+
+```kotlin
+class MyMeasurement : FetChMeasurement("Measurement Name", "FileName")
+```
+
+`FetChMeasurement` needs to be provided with two parameters: a measurement name and a file name. These are defined as follows:
+
+* `"Measurement Name"`: This should be the human-readable name of the measurement (i.e. what you want the user to see)
+* `"FileName"`: This should be a short-hand name for the measurement, for FetCh to use internally
 
 For instance, if we wanted to write a two-wire conductivity measurement:
 
 ```kotlin
-class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity") {
+
+    companion object : Columns() {
+        // Columns go here
+    }
+
+    // Ignore this, just leave it here
+    override fun getColumns(): Array<Column<*>> = Companion.getColumns()
+
+    override fun run(results: ResultTable) {
+        // Measurement code goes here
+    }
+
+    override fun onFinish() {
+        // Shutdown code goes here
+    }
 
 }
 ```
 
-Therefore, when a measurement of this type is run, it will show-up in any
+Therefore, when a measurement of this type is run, it will show up in any
 graphical user interface elements as a "Two-Wire Conductivity Measurement", will
 create files called "TWConductivity" (unless the user overrides that) and each
-of those files will have a label of "TWC" embedded in them to indentify them as
-two-wire conductivity result files to FetCh.
+of those files will have a label saying "TWConductivity" embedded in them to indentify them as
+two-wire conductivity result files to FetCh (i.e. so FetCh knows what to do with them if they get loaded back in later).
+
+The pre-defined functions of `run()` and `onFinish()` are where we will write the
+code of the measurement routine itself. The `getColumns()` function, however, should
+just be left as is.
 
 We have now defined a new measurement, by essentially giving it a name. However,
 we still need to:
@@ -74,7 +115,7 @@ the user what they want it to be. We do this by using the `by` keyword and
 calling `userInput(...)` like so:
 
 ```kotlin
-class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity") {
 
     val parameter by userInput("Section", "Name", defaultValue)
 
@@ -127,6 +168,30 @@ val delay by userInput("Basic", "Delay Time [s]", 0.5) map { (it * 1e3).toInt() 
 This way, when we access `delay` in our code, it will contain an integer value
 equal to the number of milliseconds we need to pause for - calculated from the
 value, in seconds, that the user entered.
+
+### Extra Input Types
+
+FetCh lets you define user inputs of a specific form in a couple of cases. For instance, if you wanted to provide the user with a set of choices from a drop-down box, you can use the `userChoice(...)` method instead:
+
+```kotlin
+val choice by userChoice("Section", "Choice Name", "Option 1", "Option 2", "Option 3", etc...)
+```
+
+which will result in:
+
+<p align="center"><img src="https://i.imgur.com/MbXuAlJ.png"/></p>
+
+The value of `choice` will then be an integer representing the option selected (start at index `0`, so "Option 1" would have a value of `0`, "Option 2" would be `1`, etc).
+
+Similarly, if you wanted the user to specify a time in milliseconds, you can use the `userTimeInput(...)` method to display to them an input box that allows them to specify time in hours, minutes, seconds, and milliseconds:
+
+```kotlin
+val time by userTimeInput("Section", "Delay Name", defaultValueInMilliseconds)
+```
+
+which, if the default value were set to `1500` milliseconds, would result in:
+
+<p align="center"><img src="https://i.imgur.com/2AG6EnQ.png"/></p>
 
 ## 3. Defining required instruments
 
