@@ -611,18 +611,11 @@ is not what you are after. However, in most cases it will probably be a plot.
 ```kotlin
 package org.oefet.fetch.measurement
 
-import jisa.Util
-import jisa.devices.interfaces.ISource
-import jisa.devices.interfaces.TMeter
-import jisa.devices.interfaces.VMeter
+import jisa.devices.interfaces.*
 import jisa.enums.AMode
-import jisa.experiment.Col
-import jisa.experiment.ResultTable
-import jisa.gui.Plot
+import jisa.results.ResultTable
 import jisa.maths.Range
 import org.oefet.fetch.gui.elements.FetChPlot
-import org.oefet.fetch.quantities.Quantity
-import org.oefet.fetch.results.ResultFile
 
 class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity") {
 
