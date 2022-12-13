@@ -134,7 +134,7 @@ as the `defaultValue`. Let's say that we want to ask the user for:
 Then we would write:
 
 ```kotlin
-class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity", "TWC") {
+class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TWConductivity") {
 
     val delay    by userInput("Basic", "Delay Time [s]", 0.5)
     val notes    by userInput("Basic", "Notes", "")
@@ -561,7 +561,7 @@ class TWConductivity : FetChMeasurement(...) {
 
     ...
     
-    override fun createDisplay(results: ResultTable): FetChPlot {
+    override fun createDisplay(data: ResultTable): FetChPlot {
 
     }
     
@@ -580,7 +580,7 @@ In our example, we want to plot "Injected Current" (`CURR`) on the x-axis and
 "Measured Voltage" (`VOLT`) on the y-axis. Therefore we would write:
 
 ```kotlin
-override fun createPlot(data: ResultTable): FetChPlot {
+override fun createDisplay(data: ResultTable): FetChPlot {
 
     val plot = FetChPlot("Two Wire Conductivity")
 
