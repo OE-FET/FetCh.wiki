@@ -33,9 +33,6 @@ class MyMeasurement : FetChMeasurement("Measurement Name", "FileName") {
         // Columns go here
     }
 
-    // Ignore this, just leave it here
-    override fun getColumns() = Companion.getColumns()
-
     override fun run(results: ResultTable) {
         // Measurement code goes here
     }
@@ -69,9 +66,6 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
     companion object : Columns() {
         // Columns go here
     }
-
-    // Ignore this, just leave it here
-    override fun getColumns() = Companion.getColumns()
 
     override fun run(results: ResultTable) {
         // Measurement code goes here
@@ -356,16 +350,6 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
 
 The columns will appear in the results table in the order that they are defined here.
 
-When run, FetCh will interrogate our measurement for the columns it needs to use by calling
-the `getColumns()` method. This is why it is already pre-defined in this template as:
-
-```kotlin
-override fun getColumns() = Companion.getColumns()
-```
-
-i.e. it asks the `companion object` for all columns that have been defined within it. Therefore,
-we just need to leave this function as it is.
-
 ## 5. Writing the measurement code
 
 Now we get to the meat of the endeavour: writing the code that runs the
@@ -638,8 +622,6 @@ class TWConductivity : FetChMeasurement("Two-Wire Conductivity Measurement", "TW
         val TEMP = decimalColumn("Temperature", "K")
 
     }
-
-    override fun getColumns() = Companion.getColumns()
 
     override fun run(results: ResultTable) {
 
