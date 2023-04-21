@@ -72,12 +72,12 @@ This done by using a feature of Kotlin called "variable delegation". Essentially
 what we will do is declare a variable for each parameter but then instead of
 assigning it a value, we "delegate" it to FetCh to fill-in for us when it asks 
 the user what they want it to be. We do this by using the `by` keyword and 
-calling `input(...)` like so:
+calling `userInput(...)` like so:
 
 ```kotlin
 class VoltageSweep : FetChSweep<Double>("Voltage Sweep", "V") {
 
-    val parameter by input("Section", "Name", defaultValue)
+    val parameter by userInput("Section", "Name", defaultValue)
 
 }
 ```
@@ -90,8 +90,8 @@ starting measurements/actions for that sweep value. We would therefore write:
 ```kotlin
 class VoltageSweep : FetChSweep<Double>("Voltage Sweep", "V") {
 
-    val voltages by input("Voltages", "Values [V]", Range.linear(0, 10))
-    val delay    by input("Timing", "Delay [ms]", 500)
+    val voltages by userInput("Voltages", "Values [V]", Range.linear(0, 10))
+    val delay    by userInput("Timing", "Delay [ms]", 500)
 
 }
 ```
@@ -103,7 +103,7 @@ tend to prefer working in seconds, therefore we can use a mapping to convert an
 arbitrary amount of seconds into integer milliseconds automatically like so:
 
 ```kotlin
-val delay by input("Timing", "Delay [s]", 0.5) map { (it * 1e3).toInt() }
+val delay by userInput("Timing", "Delay [s]", 0.5) map { (it * 1e3).toInt() }
 ```
 
 By writing this, we're essentially telling FetCh that any time we try to read
@@ -113,8 +113,8 @@ and rounded to an integer. Therefore, our class now overall looks like:
 ```kotlin
 class VoltageSweep : FetChSweep<Double>("Voltage Sweep", "V") {
 
-    val voltages by input("Voltages", "Values [V]", Range.linear(0, 10))
-    val delay    by input("Timing", "Delay [s]", 0.5) map { (it * 1e3).toInt() }
+    val voltages by userInput("Voltages", "Values [V]", Range.linear(0, 10))
+    val delay    by userInput("Timing", "Delay [s]", 0.5) map { (it * 1e3).toInt() }
 
 }
 ```
@@ -125,17 +125,17 @@ Similar to how FetCh asks the user to input required parameters for the
 sweep, it can also ask the user to select which instruments/channels they
 would like to be used for specific purposes - allowing for said instruments to
 be configured in the process. Much like with parameters, this is done by
-delegation. However, this time there's two options: `requiredConfig` and
-`optionalConfig`:
+delegation. However, this time there's two options: `requiredInstrument` and
+`optionalInstrument`:
 
 ```kotlin
-val requiredInstrument by requiredConfig("Name 1", Type::class)
-val optionalInstrument by optionalConfig("Name 2", Type::class)
+val requiredInstrument by requiredInstrument("Name 1", Type::class)
+val optionalInstrument by optionalInstrument("Name 2", Type::class)
 ```
 The difference between the two is that an instrument delegated by use of
-`requiredConfig` requires the user to select a connected device to be that
+`requiredInstrument` requires the user to select a connected device to be that
 instrument - causing the measurement to give an error if not - whereas the
-`optionalConfig` can be left as "None" or disconnected. As an example, you may
+`optionalInstrument` can be left as "None" or disconnected. As an example, you may
 want the user to be able to optionally configure a thermometer to record
 temperature throughout a measurement or to just be ignored if they don't.
 
@@ -144,10 +144,10 @@ This is all explained in detail on the [Measurements](./Measurements#3-defining-
 ```kotlin
 class VoltageSweep : FetChSweep<Double>("Voltage Sweep", "V") {
 
-    val voltages by input("Voltages", "Values [V]", Range.linear(0, 10))
-    val delay    by input("Timing", "Delay [s]", 0.5) map { (it * 1e3).toInt() }
+    val voltages by userInput("Voltages", "Values [V]", Range.linear(0, 10))
+    val delay    by userInput("Timing", "Delay [s]", 0.5) map { (it * 1e3).toInt() }
 
-    val vSource  by requiredConfig("Voltage Source", VSource::class)
+    val vSource  by requiredInstrument("Voltage Source", VSource::class)
 
 }
 ```
@@ -159,10 +159,10 @@ The next thing to define is how the sweep values should be generated. This is do
 ```kotlin
 class VoltageSweep : FetChSweep<Double>("Voltage Sweep", "V") {
 
-    val voltages by input("Voltages", "Values [V]", Range.linear(0, 10))
-    val delay    by input("Timing", "Delay [s]", 0.5) map { (it * 1e3).toInt() }
+    val voltages by userInput("Voltages", "Values [V]", Range.linear(0, 10))
+    val delay    by userInput("Timing", "Delay [s]", 0.5) map { (it * 1e3).toInt() }
 
-    val vSource  by requiredConfig("Voltage Source", VSource::class)
+    val vSource  by requiredInstrument("Voltage Source", VSource::class)
 
     override fun getValues(): List<Double> {
         return voltages.array().toList()
@@ -177,12 +177,12 @@ to include some logic. For instance, if the user was only asked to provide "star
 ```kotlin
 class VoltageSweep : FetChSweep<Double>("Voltage Sweep", "V") {
 
-    val start by input("Voltages", "Start [V]", 0.0)
-    val stop  by input("Voltages", "Stop [V]", 10.0)
-    val steps by input("Voltages", "No. Steps", 11)
-    val delay by input("Timing", "Delay [s]", 0.5) map { (it * 1e3).toInt() }
+    val start by userInput("Voltages", "Start [V]", 0.0)
+    val stop  by userInput("Voltages", "Stop [V]", 10.0)
+    val steps by userInput("Voltages", "No. Steps", 11)
+    val delay by userInput("Timing", "Delay [s]", 0.5) map { (it * 1e3).toInt() }
 
-    val vSource  by requiredConfig("Voltage Source", VSource::class)
+    val vSource  by requiredInstrument("Voltage Source", VSource::class)
 
     override fun getValues(): List<Double> {
         return Range.linear(start, stop, steps).array().toList()
@@ -201,14 +201,14 @@ class Position(val x: Double, val y: Double)
 
 class PositionSweep : FetChSweep<Position>("Position Sweep", "r") {
 
-    val startX by input("Start", "X [m]", 0.0)
-    val startY by input("Start", "Y [m]", 0.0)
+    val startX by userInput("Start", "X [m]", 0.0)
+    val startY by userInput("Start", "Y [m]", 0.0)
 
-    val spaceX by input("Spacing", "X [m]", 1e-2)
-    val spaceY by input("Spacing", "Y [m]", 1e-2)
+    val spaceX by userInput("Spacing", "X [m]", 1e-2)
+    val spaceY by userInput("Spacing", "Y [m]", 1e-2)
 
-    val countX by input("Count", "X", 10)
-    val countY by input("Count", "Y", 5)
+    val countX by userInput("Count", "X", 10)
+    val countY by userInput("Count", "Y", 5)
 
     override fun getValues(): List<Position> {
 
@@ -263,9 +263,9 @@ Therefore, in our example we would write:
 ```kotlin
 class VoltageSweep : FetChSweep<Double>("Voltage Sweep", "V") {
 
-    val voltages by input("Voltages", "Values [V]", Range.linear(0, 10))
-    val delay    by input("Timing", "Delay [s]", 0.5) map { (it * 1e3).toInt() }
-    val vSource  by requiredConfig("Voltage Source", VSource::class)
+    val voltages by userInput("Voltages", "Values [V]", Range.linear(0, 10))
+    val delay    by userInput("Timing", "Delay [s]", 0.5) map { (it * 1e3).toInt() }
+    val vSource  by requiredInstrument("Voltage Source", VSource::class)
 
     override fun generateForValue(value: Double, actions: List<Action<*>>): List<Action<*>> {
 
@@ -333,9 +333,9 @@ Our sweep is now completely defined and is ready to use.
 ```kotlin
 class VoltageSweep : FetChSweep<Double>("Voltage Sweep", "V") {
 
-    val voltages by input("Voltages", "Values [V]", Range.linear(0, 10))
-    val delay    by input("Timing", "Delay [s]", 0.5) map { (it * 1e3).toInt() }
-    val vSource  by requiredConfig("Voltage Source", VSource::class)
+    val voltages by userInput("Voltages", "Values [V]", Range.linear(0, 10))
+    val delay    by userInput("Timing", "Delay [s]", 0.5) map { (it * 1e3).toInt() }
+    val vSource  by requiredInstrument("Voltage Source", VSource::class)
 
     override fun getValues(): List<Double> {
         return voltages.array().toList()
