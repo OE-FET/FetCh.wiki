@@ -85,8 +85,7 @@ of those files will have a label saying "TWConductivity" embedded in them to ind
 two-wire conductivity result files to FetCh (i.e. so FetCh knows what to do with them if they get loaded back in later).
 
 The pre-defined functions of `run()` and `onFinish()` are where we will write the
-code of the measurement routine itself. The `getColumns()` function, however, should
-just be left as is.
+code of the measurement routine itself. The "companion object" is where we shall define the columns for the results data table.
 
 We have now defined a new measurement, by essentially giving it a name. However,
 we still need to:
